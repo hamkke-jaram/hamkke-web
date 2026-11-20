@@ -6,7 +6,7 @@ import type { Role, TokenResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { buddy } from '../components/buddyBus';
 import { Field, PasswordField, describedBy, looksLikeEmail, refocus, useToast } from '../components/feedback';
-import Mascot from '../components/Mascot';
+import BrandMark from '../components/BrandMark';
 import { ErrorText, Loading } from '../components/ui';
 
 /** 가입 도중 다른 화면(자세히, 도움받기 등)에 다녀왔을 때 되살릴 내용. 비밀번호는 담지 않는다. */
@@ -173,14 +173,11 @@ export default function Signup() {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
-      <div className="page-head">
-        <div className="page-head-text">
-          <h1>가입하기</h1>
-        </div>
-        <Mascot name="family" size={88} />
-      </div>
-      <div className="tabs" role="group" aria-label="가입 유형" aria-describedby="signup-role-hint">
+    // Figma '회원가입': 큰 글자 로고 → 보호자/기관 선생님 고르기. 기관 선생님을 고르면 화면 색이 보랏빛으로 바뀐다.
+    <form onSubmit={submit} noValidate className={isParent ? 'auth-page' : 'auth-page auth-teacher'}>
+      <div className="auth-logo"><BrandMark width={128} /></div>
+      <h1 className="sr-only">가입하기</h1>
+      <div className="tabs auth-tabs" role="group" aria-label="가입 유형" aria-describedby="signup-role-hint">
         <button type="button" aria-pressed={isParent} data-demo="signup-role-parent" onClick={() => setRole('PARENT')}>
           보호자
         </button>

@@ -4,7 +4,6 @@ import { aiConsentState } from '../../ai/consentState';
 import { ApiError, api, errorMessage } from '../../api/client';
 import type { AiConsent, Child, InviteCode, LinkedTeacher, ShareSettings } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
-import EmptyState from '../../components/EmptyState';
 import SubHead from '../../components/SubHead';
 import { DangerAction, useToast } from '../../components/feedback';
 import { ErrorText, Loading, Section, formatDate, loadStateView, useLoad } from '../../components/ui';
@@ -233,6 +232,53 @@ export default function Share() {
     <div className="share-page">
       {/* Figma 2판 '선생님 연결 관리': ‹ 제목. 공유할 항목은 알약 토글, 초대 코드는 크림 상자. */}
       <SubHead title="선생님 연결 관리" fallback={home} />
+      {/* Figma 6-5·6-6: 맨 위에 연결된 선생님 카드. 없으면 '+ 선생님 연결하기' 한 줄(누르면 아래 '선생님 초대'로 간다). */}
+      <section className="share-teachers" aria-labelledby="share-teachers-title">
+        <h2 id="share-teachers-title" className="sr-only" ref={teachersTitleRef} tabIndex={-1}>
+          연결된 선생님
+        </h2>
+        {teachers.loading && !teachers.data && <Loading />}
+        {/* 목록이 이미 있으면(예: 연결 해제 뒤 다시 불러오기만 실패) 맞게 고친 목록을 그대로 두고 오류는 띄우지 않는다. */}
+        {!teachers.loading && !teachers.data && teachers.error != null && (
+          <>
+            <ErrorText error={teachers.error} />
+            <button type="button" className="btn small secondary" onClick={teachers.reload}>
+              다시 불러오기
+            </button>
+          </>
+        )}
+        {teachers.data?.length === 0 && (
+          <button type="button" className="share-connect-card" data-demo="share-connect" onClick={goInvite}>
+            <span aria-hidden="true">+</span> 선생님 연결하기
+          </button>
+        )}
+        {teachers.data?.map((t) => {
+          const nameId = `share-teacher-${t.teacherId}-name`;
+          return (
+            <div key={t.teacherId} className="share-teacher-card">
+              <span className="avatar" aria-hidden="true">
+                {t.displayName.slice(0, 1)}
+              </span>
+              <span className="item-body">
+                <strong id={nameId}>{t.displayName}</strong>
+                <span className="meta">{formatDate(t.linkedAt)} 연결</span>
+              </span>
+              <DangerAction
+                label="연결 해제"
+                triggerClassName="kid-act danger"
+                question="연결을 해제할까요?"
+                detail={UNLINK_DETAIL}
+                confirmLabel="연결 해제하기"
+                busyLabel="해제하는 중…"
+                describedBy={nameId}
+                labelledBy={nameId}
+                demo="share-teacher-unlink"
+                onConfirm={() => unlink(t)}
+              />
+            </div>
+          );
+        })}
+      </section>
       {nickname && <p className="status-line" style={{ margin: '0 0 4px' }}>{nickname}의 기록</p>}
       <p className="lead">
         기록은 기본적으로 부모님만 볼 수 있어요. 켜 둔 항목만 연결된 선생님이 주 단위 요약으로 볼 수 있어요.
@@ -280,16 +326,16 @@ export default function Share() {
           {saveErrorIn(AI_ITEMS)}
           {aiConsent.data && consentState === 'off' && (
             <p className="notice" style={{ marginBottom: 0 }}>
-              지금은 이 아이의 AI 관찰 기록이 꺼져 있어요. <Link to={home}>아이 홈</Link>에서 켜야 선생님이 기관에서
+              지금은 이 아이의 AI 관찰 기록이 꺼져 있어요. <Link to={`/p/children/${id}/ai`}>AI 관찰 기록</Link>에서 켜야 선생님이 기관에서
               촬영할 수 있어요.
             </p>
           )}
           {aiConsent.data && consentState === 'outdated' && (
             // 동의는 거두지 않았는데 동의 문서가 바뀐 경우. 기록은 서버에 그대로 있고, 선생님에게도 켜 둔 대로 보인다.
             <p className="notice" style={{ marginBottom: 0 }}>
-              AI 관찰 기록의 동의 내용이 바뀌어서 지금은 꺼져 있어요. <Link to={home}>아이 홈</Link>에서 바뀐 내용을
+              AI 관찰 기록의 동의 내용이 바뀌어서 지금은 꺼져 있어요. <Link to={`/p/children/${id}/ai`}>AI 관찰 기록</Link>에서 바뀐 내용을
               읽고 다시 켜기 전에는 선생님이 기관에서 촬영할 수 없어요. 그동안 쌓인 기록은 그대로 있어요. 기록을 모두
-              지우려면 아이 홈에서 끌 수 있어요.
+              지우려면 AI 관찰 기록에서 끌 수 있어요.
             </p>
           )}
         </Section>
@@ -301,12 +347,16 @@ export default function Share() {
         </p>
         {code && (
           <>
-            <div className="code-box" role="group" aria-label="초대 코드">
-              <span id="share-invite-code">{formatCode(code.code)}</span>
+            {/* Figma 1-5: 노란 카드 안에 '초대 코드' → 큰 코드 → 쓸 수 있는 기한 */}
+            <div className="invite-card" role="group" aria-label="초대 코드">
+              <span className="invite-card-label">초대 코드</span>
+              <span id="share-invite-code" className="invite-card-code">
+                {formatCode(code.code)}
+              </span>
+              <span className="invite-card-exp" id="share-invite-exp">
+                {formatExpiry(code.expiresAt)}까지 쓸 수 있어요.
+              </span>
             </div>
-            <p className="muted" id="share-invite-exp">
-              {formatExpiry(code.expiresAt)}까지 쓸 수 있어요.
-            </p>
             <p className="muted">
               아직 쓰지 않은 코드는 아래 '쓸 수 있는 초대 코드'에서 다시 보거나 취소할 수 있어요. 새 코드를 만들어도 앞서
               만든 코드는 기한까지 쓸 수 있고, 아직 쓰지 않은 코드는 3개까지 둘 수 있어요.
@@ -333,7 +383,7 @@ export default function Share() {
                       .catch(() => undefined)
                   }
                 >
-                  코드 보내기
+                  코드로 초대하기
                 </button>
               )}
             </div>
@@ -406,66 +456,6 @@ export default function Share() {
           ))}
       </section>
 
-      <section className="card" aria-labelledby="share-teachers-title">
-        <div className="section-head">
-          <h2 id="share-teachers-title" ref={teachersTitleRef} tabIndex={-1}>
-            연결된 선생님
-          </h2>
-        </div>
-        {teachers.loading && !teachers.data && <Loading />}
-        {/* 목록이 이미 있으면(예: 연결 해제 뒤 다시 불러오기만 실패) 맞게 고친 목록을 그대로 두고 오류는 띄우지 않는다. */}
-        {!teachers.loading && !teachers.data && teachers.error != null && (
-          <>
-            <ErrorText error={teachers.error} />
-            <button type="button" className="btn small secondary" onClick={teachers.reload}>
-              다시 불러오기
-            </button>
-          </>
-        )}
-        {teachers.data?.length === 0 && (
-          // 시안 '선생님 이야기'의 빈 모습. 버튼은 위의 '선생님 초대'로 데려간다(누른다고 코드가 만들어지지는 않는다).
-          <EmptyState
-            mascot="teacher"
-            mascotSize={144}
-            title="아직 연결된 선생님이 없어요"
-            titleAs="h3"
-            action={
-              <button type="button" className="btn block" data-demo="share-connect" onClick={goInvite}>
-                선생님 연결하기
-              </button>
-            }
-          >
-            공유할 항목을 고르고 초대 코드를 선생님께 보내 주세요.
-          </EmptyState>
-        )}
-        {teachers.data?.map((t) => {
-          const nameId = `share-teacher-${t.teacherId}-name`;
-          return (
-            // 확인 상자가 열리면 줄을 넘겨 이 선생님 줄 아래에 넓게 놓이게 한다.
-            <div key={t.teacherId} className="list-item" style={{ flexWrap: 'wrap' }}>
-              <span className="avatar" aria-hidden="true">
-                {t.displayName.slice(0, 1)}
-              </span>
-              <span className="item-body">
-                <strong id={nameId}>{t.displayName}</strong>
-                <span className="meta">{formatDate(t.linkedAt)} 연결</span>
-              </span>
-              <DangerAction
-                label="연결 해제"
-                triggerClassName="btn small danger"
-                question="연결을 해제할까요?"
-                detail={UNLINK_DETAIL}
-                confirmLabel="연결 해제하기"
-                busyLabel="해제하는 중…"
-                describedBy={nameId}
-                labelledBy={nameId}
-                demo="share-teacher-unlink"
-                onConfirm={() => unlink(t)}
-              />
-            </div>
-          );
-        })}
-      </section>
     </div>
   );
 }

@@ -17,13 +17,14 @@ import DemoLoginForm from './DemoLoginForm';
 export default function Login() {
   const [params] = useSearchParams();
   return (
-    <>
-      <div className="login-mark"><BrandMark width={72} /></div>
-      <h1>로그인</h1>
+    // Figma '로그인': 위에 큰 글자 로고, 가운데 작은 'Login' 제목, 연한 테두리 칸. 디자이너 메모대로 캐릭터는 두지 않는다.
+    <div className="auth-page auth-login">
+      <div className="auth-logo"><BrandMark width={128} /></div>
+      <h1 className="auth-title">로그인</h1>
       {params.get('demo') === '1'
         ? <DemoLoginForm switchRole={params.get('switch') === '1'} />
         : <PersonalLoginForm />}
-    </>
+    </div>
   );
 }
 
@@ -70,12 +71,12 @@ function PersonalLoginForm() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <p className="lead">다시 오셨네요, 반가워요.</p>
       <Field
         ref={emailRef}
         id="login-email"
         data-demo="login-email"
         label="이메일"
+        placeholder="이메일"
         type="email"
         autoComplete="email"
         value={email}
@@ -91,6 +92,7 @@ function PersonalLoginForm() {
         id="login-pw"
         data-demo="login-pw"
         label="비밀번호"
+        placeholder="비밀번호"
         autoComplete="current-password"
         value={password}
         error={pwError}

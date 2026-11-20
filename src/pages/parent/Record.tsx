@@ -548,7 +548,7 @@ function ChildRecord({ id }: { id: number }) {
             </div>
           </div>
           <div className="metric">
-            <div className="label">아이 소리에 답하기까지</div>
+            <div className="label">반응까지</div>
             <div className="value">{record.responseLatencySec != null ? `${record.responseLatencySec}초` : '–'}</div>
             <div className="sub" style={SUB_STYLE}>
               {record.responseLatencySec != null
@@ -560,7 +560,7 @@ function ChildRecord({ id }: { id: number }) {
             <div className="label">크게 운 횟수</div>
             <div className="value">{record.distressEpisodeCount}번</div>
             <div className="sub" style={SUB_STYLE}>
-              영상 전체에서
+              영상 안에서
             </div>
           </div>
         </div>

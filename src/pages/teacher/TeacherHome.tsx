@@ -3,15 +3,13 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { Observation, TeacherChild } from '../../api/types';
 import Mascot from '../../components/Mascot';
-import { poseSrc } from '../../components/coachingArt';
 import { usePagedList } from '../../components/paging';
 import { Loading, MoreButton, formatAge, loadStateView, useLoad } from '../../components/ui';
 import { useAuth } from '../../auth/AuthContext';
 import { ChevronIcon } from '../parent/icons';
-import { artClass } from '../parent/parentMotion';
 import InviteCode from './InviteCode';
 import TeacherFab from './TeacherFab';
-import { currentChild, rememberChild, storyDate, storyPose, storyTitle } from './storyUtils';
+import { currentChild, rememberChild, storyDate } from './storyUtils';
 import '../parent/parent.css';
 import './teacher.css';
 
@@ -74,22 +72,17 @@ function StoryHome({ child, others, onPick }: { child: TeacherChild; others: Tea
         )}
       </header>
 
-      <Link to={`/t/children/${id}`} className="th-child" data-demo="th-child">
-        <span className="th-child-initial" aria-hidden="true">
-          {child.nickname.slice(0, 1)}
-        </span>
-        <span className="th-child-text">
-          <strong>{child.nickname}</strong>
-          <span>{formatAge(child.ageMonths)} · 공유 기록·목표·이야기 나누기</span>
-        </span>
-        <ChevronIcon size={18} />
+      {/* 디자인에는 아이 줄이 없지만, 지금 누구의 홈인지와 공유 기록·목표 화면으로 가는 길은 있어야 해서 한 줄로 둔다.
+          다른 아이로 바꾸기는 오른쪽 아래 둥근 버튼에서 한다. */}
+      <Link to={`/t/children/${id}`} className="th-child-line" data-demo="th-child">
+        <strong>{child.nickname}</strong> · {formatAge(child.ageMonths)} · 공유 기록·목표 보기
+        <ChevronIcon size={16} />
       </Link>
 
+      {/* Figma 5-3: 연보라 넓은 '이야기 작성' 버튼, 글자 오른쪽에 연필 그림 */}
       <Link to={`/t/children/${id}/story/new`} className="btn block th-write" data-demo="th-write">
         이야기 작성
-      </Link>
-      <Link to={`/t/children/${id}/ai-reviews`} className="btn secondary block th-review-link" data-demo="th-ai-reviews">
-        가정 영상 검토
+        <PencilArt />
       </Link>
 
       <section aria-labelledby="th-story-h">
@@ -103,57 +96,48 @@ function StoryHome({ child, others, onPick }: { child: TeacherChild; others: Tea
           (notes.items && notes.items.length === 0 ? (
             <p className="muted th-empty">아직 쓴 이야기가 없어요. 오늘 {child.nickname} 곁에서 있었던 일을 보호자에게 전해 보세요.</p>
           ) : (
-            <ul className="story-rows">
-              {notes.items?.map((n, i) => {
-                const pose = storyPose(n);
-                return (
-                  <li key={n.id}>
-                    <Link to={`/t/children/${id}/story/${n.id}`} className="story-row">
-                      <span className={`story-row-art${i % 2 ? ' lavender' : ''}`}>
-                        <img className={artClass(pose) || undefined} src={poseSrc(pose)} alt="" width={56} height={56} loading="lazy" decoding="async" />
-                      </span>
-                      <span className="story-row-text">
-                        <span className="story-row-date">{storyDate(n.observedOn)}</span>
-                        <strong>{storyTitle(n)}</strong>
-                        <span className="story-row-line">{n.content}</span>
-                      </span>
-                      <ChevronIcon size={20} />
-                    </Link>
-                  </li>
-                );
-              })}
+            // Figma 5-3: 그림 없이 날짜(가장 최근 이야기에 노란 점) + 두 줄 미리보기. 보호자 쪽 목록과 같은 모양이다.
+            <ul className="pstory-rows th-story-rows">
+              {notes.items?.map((n, i) => (
+                <li key={n.id}>
+                  <Link to={`/t/children/${id}/story/${n.id}`} className="pstory-row">
+                    <span className="pstory-date">
+                      {i === 0 && <span className="pstory-new" aria-label="최근 이야기" />}
+                      {storyDate(n.observedOn)}
+                    </span>
+                    <span className="pstory-line">{n.title ? `${n.title} · ${n.content}` : n.content}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           )))
         )}
         <MoreButton list={notes} label="이야기 더 보기" />
       </section>
 
-      {/* 가정 영상에서 AI가 본 아이 행동과 보호자 대응(줄인 형태). 코칭과 섞이지 않게 따로 둔다. */}
-      <Link to={`/t/children/${id}/home-scenes`} className="th-coach th-scenes-link" data-demo="th-scenes">
-        <span className="th-coach-note">* 보호자가 AI 관찰 기록 공유를 켜면 가정에서 본 장면을 볼 수 있어요</span>
-        <span className="th-coach-body">
-          <Mascot name="friend" size={112} />
-          <span className="th-coach-text">
-            <span className="th-coach-ai">가정 영상</span>
-            <strong>가정에서 본 장면</strong>
-            <span className="th-coach-sub">아이의 행동과 보호자의 대응</span>
-          </span>
-          <ChevronIcon size={20} />
+      {/* Figma 5-3 'AI 코칭 확인하기 >' 카드: 제목·한 줄은 왼쪽 위, 모찌 그림은 오른쪽 아래. */}
+      <Link to={`/t/children/${id}/coaching`} className="th-card" data-demo="th-coaching">
+        <span className="th-card-title">
+          AI 코칭 확인하기
+          <ChevronIcon size={18} />
         </span>
+        <span className="th-card-sub">가정에서 공유된 코칭</span>
+        <Mascot name="teddy" size={112} />
       </Link>
-
-      <Link to={`/t/children/${id}/coaching`} className="th-coach" data-demo="th-coaching">
-        <span className="th-coach-note">* 보호자가 공유를 켜면 가정의 관찰 기록과 코칭을 볼 수 있어요</span>
-        <span className="th-coach-body">
-          <Mascot name="teddy" size={112} />
-          <span className="th-coach-text">
-            <span className="th-coach-ai">AI</span>
-            <strong>코칭 확인하기</strong>
-            <span className="th-coach-sub">공유된 가정 행동 기록과 코칭</span>
-          </span>
-          <ChevronIcon size={20} />
+      {/* 가정 영상에서 AI가 본 아이 행동과 보호자 대응(줄인 형태). 코칭과 섞이지 않게 따로 둔다(디자인에는 없는 카드). */}
+      <Link to={`/t/children/${id}/home-scenes`} className="th-card" data-demo="th-scenes">
+        <span className="th-card-title">
+          가정에서 본 장면
+          <ChevronIcon size={18} />
         </span>
+        <span className="th-card-sub">아이의 행동과 보호자의 대응</span>
+        <Mascot name="friend" size={112} />
       </Link>
+      <Link to={`/t/children/${id}/ai-reviews`} className="th-review-line" data-demo="th-ai-reviews">
+        가정 영상 검토하기
+        <ChevronIcon size={16} />
+      </Link>
+      <p className="th-card-note">* 보호자가 항목을 체크했을 때만 공유돼요</p>
 
       <Link to="/support" className="expert-banner th-expert">
         <span className="expert-title">전문가의 도움이 필요하다면</span>
@@ -169,5 +153,19 @@ function StoryHome({ child, others, onPick }: { child: TeacherChild; others: Tea
 
       <TeacherFab others={others} onPick={onPick} />
     </div>
+  );
+}
+
+/** '이야기 작성' 버튼의 연필 그림(Figma 그림 파일이 저장소에 없어 같은 느낌으로 그렸다). */
+function PencilArt() {
+  return (
+    <svg className="th-write-art" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+      <g transform="rotate(40 16 16)">
+        <rect x="12" y="4" width="8" height="18" rx="1.5" fill="#ffc144" />
+        <rect x="12" y="4" width="8" height="4" rx="1.5" fill="#f4a6a6" />
+        <path d="M12 22h8l-4 7z" fill="#f6dcb5" />
+        <path d="M15 27.2h2L16 29z" fill="#5a3b2e" />
+      </g>
+    </svg>
   );
 }

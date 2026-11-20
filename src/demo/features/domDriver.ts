@@ -41,12 +41,18 @@ function must(target: Target): HTMLElement {
 }
 
 /** React가 값 변화를 알아채도록 네이티브 setter로 넣고 input 이벤트를 보낸다. */
-export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
-  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
+  const proto =
+    el instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : el instanceof HTMLSelectElement
+        ? HTMLSelectElement.prototype
+        : HTMLInputElement.prototype;
   const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
   if (setter) setter.call(el, value);
   else el.value = value;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
+  // React는 고르기 칸(select)의 바뀜을 change로 받는다.
+  el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
 }
 
 function caretToEnd(el: HTMLInputElement | HTMLTextAreaElement) {
@@ -160,13 +166,13 @@ export function createDomDriver(opts: { navigate: (path: string) => void; reduce
 
     async fill(target: Target, value: string) {
       const el = must(target);
-      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) {
         throw new Error(`'${target.slice(1)}'은 값을 넣는 칸이 아니에요.`);
       }
       await cursorTo(el);
       el.focus({ preventScroll: true });
       setNativeValue(el, value);
-      const isDate = el instanceof HTMLInputElement && (el.type === 'date' || el.type === 'month');
+      const isDate = (el instanceof HTMLInputElement && (el.type === 'date' || el.type === 'month')) || el instanceof HTMLSelectElement;
       setVisuals({ hint: isDate ? `달력에서 ${value}을(를) 골랐어요` : null });
     },
 

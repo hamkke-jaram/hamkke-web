@@ -63,7 +63,7 @@ const TeacherReviewDemo = import.meta.env.DEV && import.meta.env.VITE_TEACHER_RE
  * 로그인·가입은 화면 안에 로고가 있고, 나머지는 화면 자체의 '< 제목' 머리(SubHead)가 뒤로 가기를 맡는다.
  */
 const NO_TOPBAR =
-  /^\/(login|register|account|support(\/facilities)?|t\/link)\/?$|^\/p\/children\/?$|^\/p\/children\/\d+\/(ai|record|share|week|talk|coaching(\/\d+)?|stories(\/\d+)?)\/?$|^\/t\/children\/\d+\/(home-scenes|talk|coaching(\/[^/]+)?|story\/[^/]+|ai-reviews(\/\d+)?)\/?$/;
+  /^\/(login|register|account|support(\/facilities)?|t\/link)\/?$|^\/p\/children(\/new)?\/?$|^\/p\/children\/\d+\/(ai|record|share|week|talk|coaching(\/\d+)?|stories(\/\d+)?)\/?$|^\/t\/children\/\d+\/(home-scenes|talk|coaching(\/[^/]+)?|story\/[^/]+|ai-reviews(\/\d+)?)\/?$/;
 const NO_BUDDY = /\/(record|observe|talk)$|^\/guide\/?$|^\/demo\/duo/;
 
 /**
