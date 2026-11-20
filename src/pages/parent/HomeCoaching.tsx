@@ -1,10 +1,8 @@
 import { useEffect, useId, useRef, useState, type UIEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Delivery } from '../../api/types';
-import TriableCard from '../../components/TriableCard';
 import { poseFor, poseSrc, type Pose } from '../../components/coachingArt';
 import { coachDateLabel, firstSentence } from './coachText';
-import { ArrowIcon } from './icons';
 import { useMotionOn } from '../../motion';
 import { artClass, useTriedCheer } from './parentMotion';
 
@@ -23,11 +21,10 @@ const failedArt = new Set<Pose>();
 /**
  * 아이 홈 '오늘의 코칭'의 카드 한 장(Figma 2판: 받은 날 → 가운데 큰 모찌 그림 → 큰 제목 → 한 줄, 크림·보랏빛 바탕).
  *
- * 접힌 모습에는 제목과 본문의 첫 문장만 보인다. '놀이 살펴보기'를 펼치면 공통 코칭 카드(TriableCard)가 그대로 나와
- * 본문 전체, '오늘 해봤어요', 근거·출처·작성·검수를 모두 보여 준다(카드는 늘 출처와 함께 전한다).
- * 펼침은 <details>라서 시연이 그 안의 자리(coach-evidence·coach-tried)를 가리키면 저절로 열린다.
+ * 카드에는 받은 날, 그림, 제목, 본문의 첫 문장만 있다(Figma 홈1). 카드를 누르면 '오늘의 코칭' 자세히 보기로 가서
+ * 본문 전체, '오늘 해봤어요', 근거·출처·작성·검수를 모두 본다(카드는 늘 출처와 함께 전한다).
  */
-function HomeCoachCard({ childId, delivery, tone, onUpdated, onGone }: CardProps) {
+function HomeCoachCard({ childId, delivery, tone, onUpdated }: CardProps) {
   const titleId = useId();
   const { card } = delivery;
   const pose = poseFor(card);
@@ -59,22 +56,13 @@ function HomeCoachCard({ childId, delivery, tone, onUpdated, onGone }: CardProps
       )}
       <div className="hc-text">
         <h3 id={titleId} className="hc-title">
-          {/* 제목을 누르면 '오늘의 코칭' 자세히 보기(Figma). 아래 '놀이 살펴보기'는 이 자리에서 펼쳐 본다. */}
-          <Link to={`/p/children/${childId}/coaching/${delivery.id}`} state={{ delivery }} className="hc-title-link">
+          {/* 카드 어디를 눌러도 '오늘의 코칭' 자세히 보기로 간다(Figma 홈1: 카드에 다른 버튼이 없다). 해봤어요는 자세히 보기에 있다. */}
+          <Link to={`/p/children/${childId}/coaching/${delivery.id}`} state={{ delivery }} className="hc-title-link" data-demo="coach-open">
             {card.title}
           </Link>
         </h3>
         {line && <p className="hc-line">{line}</p>}
       </div>
-      <details className="hc-more">
-        <summary data-demo="coach-more">
-          놀이 살펴보기
-          <ArrowIcon size={18} />
-        </summary>
-        <div className="hc-detail">
-          <TriableCard childId={childId} delivery={delivery} onUpdated={cheer.onUpdated} onGone={onGone} />
-        </div>
-      </details>
       {cheer.hearts}
     </article>
   );

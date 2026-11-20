@@ -36,6 +36,9 @@ import ChildHome from './pages/parent/ChildHome';
 import ChildNew from './pages/parent/ChildNew';
 import Records from './pages/parent/Records';
 import ParentHome from './pages/parent/ParentHome';
+import ParentAi from './pages/parent/ParentAi';
+import { ParentStoryDetail, ParentStoryList } from './pages/parent/ParentStories';
+import WeekDetail from './pages/parent/WeekDetail';
 import Record from './pages/parent/Record';
 import Share from './pages/parent/Share';
 import TeacherChild from './pages/teacher/TeacherChild';
@@ -55,6 +58,12 @@ const TeacherReviewDemo = import.meta.env.DEV && import.meta.env.VITE_TEACHER_RE
   : null;
 
 /** 촬영·대화·영상 시연 화면에서는 움직이는 모찌가 조작 버튼이나 자막을 가리지 않게 한다. */
+/**
+ * 공통 머리줄(로고 + 설정)을 두지 않는 화면(Figma 개편: 머리줄은 홈에만 있다).
+ * 로그인·가입은 화면 안에 로고가 있고, 나머지는 화면 자체의 '< 제목' 머리(SubHead)가 뒤로 가기를 맡는다.
+ */
+const NO_TOPBAR =
+  /^\/(login|register|account|support(\/facilities)?|t\/link)\/?$|^\/p\/children\/?$|^\/p\/children\/\d+\/(ai|record|share|week|talk|coaching(\/\d+)?|stories(\/\d+)?)\/?$|^\/t\/children\/\d+\/(home-scenes|talk|coaching(\/[^/]+)?|story\/[^/]+|ai-reviews(\/\d+)?)\/?$/;
 const NO_BUDDY = /\/(record|observe|talk)$|^\/guide\/?$|^\/demo\/duo/;
 
 /**
@@ -109,23 +118,25 @@ function Layout() {
   }, [blocked]);
   return (
     <div className="app">
-      <header className="topbar">
-        <Link to={home} className="brand" aria-label="시나브로 처음으로">
-          <BrandMark />
-        </Link>
-        <span className="spacer" />
-        {/* 아이콘만 보이는 버튼. 이름은 aria-label(낭독)과 title(마우스를 올렸을 때)로 알린다. */}
-        {!user && (
-          <Link to="/support" className="icon-btn" aria-label="도움받기" title="도움받기" aria-current={pathname === '/support' ? 'page' : undefined}>
-            <Icon name="info" className="topbar-icon" />
+      {!NO_TOPBAR.test(pathname) && (
+        <header className="topbar">
+          <Link to={home} className="brand" aria-label="시나브로 처음으로">
+            <BrandMark />
           </Link>
-        )}
-        {user && (
-          <Link to="/account" className="icon-btn" aria-label="설정" title="설정" aria-current={pathname === '/account' ? 'page' : undefined}>
-            <Icon name="settings" className="topbar-icon" />
-          </Link>
-        )}
-      </header>
+          <span className="spacer" />
+          {/* 아이콘만 보이는 버튼. 이름은 aria-label(낭독)과 title(마우스를 올렸을 때)로 알린다. */}
+          {!user && (
+            <Link to="/support" className="icon-btn" aria-label="도움받기" title="도움받기" aria-current={pathname === '/support' ? 'page' : undefined}>
+              <Icon name="info" className="topbar-icon" />
+            </Link>
+          )}
+          {user && (
+            <Link to="/account" className="icon-btn" aria-label="설정" title="설정" aria-current={pathname === '/account' ? 'page' : undefined}>
+              <Icon name="settings" className="topbar-icon" />
+            </Link>
+          )}
+        </header>
+      )}
       {!blocked && <DemoSessionTools />}
       <main ref={mainRef} onAnimationEnd={(e) => e.target === e.currentTarget && e.currentTarget.classList.remove('route-in')}>
         <ScreenErrorBoundary resetKey={pathname}>{blocked ? <Reconsent pending={pending} /> : <Outlet />}</ScreenErrorBoundary>
@@ -196,6 +207,10 @@ function ServiceRoutes() {
         <Route path="/p/children/:childId/share" element={<RequireRole role="PARENT"><Share /></RequireRole>} />
         <Route path="/p/children/:childId/observe" element={<RequireRole role="PARENT"><Observe /></RequireRole>} />
         <Route path="/p/children/:childId/talk" element={<RequireRole role="PARENT"><TalkPage /></RequireRole>} />
+        <Route path="/p/children/:childId/week" element={<RequireRole role="PARENT"><WeekDetail /></RequireRole>} />
+        <Route path="/p/children/:childId/stories" element={<RequireRole role="PARENT"><ParentStoryList /></RequireRole>} />
+        <Route path="/p/children/:childId/stories/:noteId" element={<RequireRole role="PARENT"><ParentStoryDetail /></RequireRole>} />
+        <Route path="/p/children/:childId/ai" element={<RequireRole role="PARENT"><ParentAi /></RequireRole>} />
 
         <Route path="/t" element={<RequireRole role="TEACHER"><TeacherHome /></RequireRole>} />
         <Route path="/t/link" element={<RequireRole role="TEACHER"><InviteCode closable /></RequireRole>} />
