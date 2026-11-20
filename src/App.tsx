@@ -6,6 +6,7 @@ import type { Role } from './api/types';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import DemoSessionTools from './auth/DemoSessionTools';
 import BrandMark from './components/BrandMark';
+import Splash from './components/Splash';
 import { useRouteFocus } from './components/feedback';
 import { Icon } from './components/icons';
 import MochiBuddy from './components/MochiBuddy';
@@ -118,6 +119,7 @@ function Layout() {
   }, [blocked]);
   return (
     <div className="app">
+      <Splash />
       {!NO_TOPBAR.test(pathname) && (
         <header className="topbar">
           <Link to={home} className="brand" aria-label="시나브로 처음으로">

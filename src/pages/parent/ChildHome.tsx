@@ -9,7 +9,7 @@ import { ErrorText, Loading, loadStateView, useLoad } from '../../components/ui'
 import HomeCoaching from './HomeCoaching';
 import HomeFab from './HomeFab';
 import WeekCard from './WeekCard';
-import { CameraIcon, ChevronIcon } from './icons';
+import { ChevronIcon } from './icons';
 import { thisWeekStats } from './week';
 import '../extra.css';
 import './parent.css';
@@ -144,9 +144,7 @@ export default function ChildHome() {
 
       <Link to={`/p/children/${id}/record`} className="btn block home-record" data-demo="childhome-record-link">
         영상 기록하기
-        <span className="home-record-art" aria-hidden="true">
-          <CameraIcon />
-        </span>
+        <img className="home-record-art" src={`${import.meta.env.BASE_URL}art/camera-mochi.webp`} alt="" width={44} height={44} decoding="async" />
       </Link>
 
       {/* 카드 대신 안내가 나간 경우: '오늘의 코칭' 자리에 그대로 둔다. 캐릭터는 두지 않는다. */}

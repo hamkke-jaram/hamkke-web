@@ -1145,14 +1145,12 @@
   font-weight: 700;
 }
 
+/* Figma '말랑 모찌 카메라' 그림 */
 .home-record-art {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-left: 4px;
-  border-radius: 12px;
-  background: #fff6dc;
+  width: 44px;
+  height: 44px;
+  margin-left: 2px;
+  object-fit: contain;
 }
 
 :root[data-theme^='hc-'] .btn.home-record,

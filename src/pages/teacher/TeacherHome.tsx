@@ -156,16 +156,7 @@ function StoryHome({ child, others, onPick }: { child: TeacherChild; others: Tea
   );
 }
 
-/** '이야기 작성' 버튼의 연필 그림(Figma 그림 파일이 저장소에 없어 같은 느낌으로 그렸다). */
+/** '이야기 작성' 버튼의 연필 그림(Figma '귀여운 3D 연필 아이콘'). 꾸밈이라 alt는 비운다. */
 function PencilArt() {
-  return (
-    <svg className="th-write-art" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-      <g transform="rotate(40 16 16)">
-        <rect x="12" y="4" width="8" height="18" rx="1.5" fill="#ffc144" />
-        <rect x="12" y="4" width="8" height="4" rx="1.5" fill="#f4a6a6" />
-        <path d="M12 22h8l-4 7z" fill="#f6dcb5" />
-        <path d="M15 27.2h2L16 29z" fill="#5a3b2e" />
-      </g>
-    </svg>
-  );
+  return <img className="th-write-art" src={`${import.meta.env.BASE_URL}art/pencil.webp`} alt="" width={34} height={34} decoding="async" />;
 }

@@ -2388,3 +2388,28 @@ input[type='date']::-webkit-date-and-time-value {
 .auth-tabs {
   max-width: 260px;
 }
+
+/* Figma 1-1 스플래시: 밝은 화면에서는 흰 바탕. 다크·고대비 테마에서는 그 테마의 바탕색을 따른다. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: var(--surface);
+  transition: opacity 0.35s ease;
+}
+
+.splash.leave {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    transition: none;
+  }
+}
