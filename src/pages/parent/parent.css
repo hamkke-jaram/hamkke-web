@@ -1366,3 +1366,178 @@
 .wk-bar {
   background: var(--cta, var(--brand));
 }
+
+/* ── Figma 1-6 '아이 이름 등록'·6-1 '아이 추가하기' ── */
+.child-new {
+  padding-top: 24px;
+}
+
+.child-new .sub-head + .child-new-h {
+  margin-top: 8px;
+}
+
+.child-new h1.child-new-h,
+.child-new h2.child-new-h {
+  margin: 24px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.child-new-lead {
+  margin: 0 0 32px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.child-new input[type='text'],
+.child-new select {
+  border-radius: 14px;
+  border-color: #f6d48c;
+}
+
+.birth-select-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+
+/* 고르기 칸: 브라우저 기본 화살표 대신 오른쪽에 ⌄ */
+.birth-select select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232b1d14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+.child-consent {
+  margin: 28px 0 24px;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.child-consent h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.child-consent > p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.child-consent-more {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.child-consent-more summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.child-consent-more ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.child-consent .check strong {
+  font-size: 14px;
+}
+
+.btn.child-start {
+  min-height: 56px;
+  border-radius: 14px;
+  font-size: 18px;
+}
+
+:root[data-theme^='hc-'] .child-new input[type='text'],
+:root[data-theme^='hc-'] .child-new select {
+  border-color: var(--control);
+}
+
+/* ── Figma 6-5·6-6 '선생님 연결 관리', 1-5 초대 코드 ── */
+.share-teachers {
+  margin-bottom: 24px;
+}
+
+.share-connect-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-connect-card > span {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.share-teacher-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.share-teacher-card + .share-teacher-card {
+  margin-top: 10px;
+}
+
+.share-teacher-card .item-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.share-teacher-card .meta {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.invite-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--cta);
+  color: var(--cta-ink);
+}
+
+.invite-card-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invite-card-code {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.invite-card-exp {
+  font-size: 12px;
+}

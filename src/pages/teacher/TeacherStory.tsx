@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../../api/client';
-import { STORY_BODY_LIMIT, STORY_TITLE_LIMIT, type AttachedCard, type Delivery, type Observation } from '../../api/types';
+import { STORY_BODY_LIMIT, STORY_TITLE_LIMIT, type AttachedCard, type Delivery, type Observation, type TeacherChild } from '../../api/types';
 import SubHead from '../../components/SubHead';
 import { poseFor, poseSrc } from '../../components/coachingArt';
 import { buddy } from '../../components/buddyBus';
 import { refocus, useToast } from '../../components/feedback';
 import { useSharedDetail } from './useSharedDetail';
-import { ErrorText, Loading, loadStateView } from '../../components/ui';
+import { ErrorText, Loading, loadStateView, useLoad } from '../../components/ui';
 import { useAuth } from '../../auth/AuthContext';
 import { firstSentence } from '../parent/coachText';
 import { ChevronIcon } from '../parent/icons';
@@ -92,6 +92,9 @@ function StoryEditor({ id }: { id: number }) {
   const [busy, setBusy] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const attachArea = useRef<HTMLDivElement>(null);
+  // '받는 사람' 줄에 아이 별칭을 쓰려고만 불러온다. 못 불러오면 '아이 보호자'로 둔다.
+  const kids = useLoad(() => api<TeacherChild[]>('GET', '/teacher/children'), []);
+  const toName = kids.data?.find((c) => c.id === id)?.nickname;
   const returnFocus = useRef(false);
 
   // 고르기 화면을 닫고 돌아오면 '코칭 첨부하기' 자리로 포커스를 돌려놓는다.
@@ -162,6 +165,33 @@ function StoryEditor({ id }: { id: number }) {
   return (
     <form className="story-page" onSubmit={send} noValidate>
       <SubHead title="선생님 이야기" fallback="/t" />
+      {/* Figma 5-6: 맨 위에 '+ 참고한 코칭 가져오기' → 오늘의 이야기 상자 → 받는 사람 → 메모 보내기 */}
+      <div className="story-attach-top" ref={attachArea}>
+      <h2 className="sr-only">코칭 첨부하기</h2>
+      {attached ? (
+        <AttachedRow
+          card={asAttached(attached)}
+          deliveredLabel={deliveredDate(attached)}
+          onOpen={() => setPicking(true)}
+          onRemove={() => {
+            setSelectedId(null);
+            setFormError(null);
+          }}
+        />
+      ) : selectedId ? (
+        <div>
+          {loadStateView(shared, '첨부할 코칭을')}
+          <button type="button" className="btn secondary" onClick={() => setSelectedId(null)}>첨부 빼기</button>
+        </div>
+      ) : (
+        <button type="button" className="story-attach-add" data-demo="th-story-attach" onClick={() => setPicking(true)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          참고한 코칭 가져오기
+        </button>
+      )}
+      </div>
       <label className="story-date">
         <span>{storyDate(date)}</span>
         <span className="sr-only">관찰한 날 바꾸기</span>
@@ -186,15 +216,15 @@ function StoryEditor({ id }: { id: number }) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <label className="sr-only" htmlFor="story-body">
-        이야기
+      <label className="story-body-label" htmlFor="story-body">
+        오늘의 이야기
       </label>
       <textarea
         id="story-body"
         ref={bodyRef}
         className="story-body-input"
         data-demo="th-story-body"
-        placeholder="오늘 아이와 있었던 일을 보호자에게 전해 주세요."
+        placeholder="오늘 아이에게 무슨 일이 있었는지 말해주세요."
         maxLength={STORY_BODY_LIMIT}
         rows={8}
         value={content}
@@ -214,6 +244,11 @@ function StoryEditor({ id }: { id: number }) {
         </p>
       )}
 
+      <p className="story-to">
+        <span>받는 사람</span>
+        <strong>{toName ? `${toName} 보호자` : '아이 보호자'}</strong>
+      </p>
+
       <StoryDraftTools childId={id} title={title} memo={content} sending={busy} onApply={(draft) => {
         setTitle(previous => previous.trim() ? previous : draft.title);
         setContent(draft.content);
@@ -222,31 +257,7 @@ function StoryEditor({ id }: { id: number }) {
         refocus(bodyRef.current);
       }} />
 
-      <div className="story-bottom" ref={attachArea}>
-        <h2 className="story-attach-h">코칭 첨부하기</h2>
-        {attached ? (
-          <AttachedRow
-            card={asAttached(attached)}
-            deliveredLabel={deliveredDate(attached)}
-            onOpen={() => setPicking(true)}
-            onRemove={() => {
-              setSelectedId(null);
-              setFormError(null);
-            }}
-          />
-        ) : selectedId ? (
-          <div>
-            {loadStateView(shared, '첨부할 코칭을')}
-            <button type="button" className="btn secondary" onClick={() => setSelectedId(null)}>첨부 빼기</button>
-          </div>
-        ) : (
-          <button type="button" className="story-attach-add" data-demo="th-story-attach" onClick={() => setPicking(true)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            가정에서 받은 코칭 고르기
-          </button>
-        )}
+      <div className="story-bottom">
         <ErrorText error={formError} />
         <button type="submit" className="btn block story-send" data-demo="th-story-send" aria-disabled={busy || undefined}>
           {busy ? '보내는 중…' : '메모 보내기'}

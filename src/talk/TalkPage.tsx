@@ -170,13 +170,14 @@ export default function TalkPage() {
     inputRef.current?.focus();
   }
 
-  const title = isParent ? '선생님과 이야기' : '보호자와 이야기';
+  // Figma 3-3·3-4: 보호자·선생님 모두 '선생님 이야기'라는 같은 이름의 대화방이다.
+  const title = '선생님 이야기';
   const fallback = isParent ? `/p/children/${id}` : `/t/children/${id}`;
 
   if (talk.messages === null && talk.error == null) return <Loading />;
 
   return (
-    <div className="talk">
+    <div className={isParent ? 'talk' : 'talk talk-teacher'}>
       <SubHead title={title} fallback={fallback} />
       <div className="talk-head">
         {child.data && (

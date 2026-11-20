@@ -204,9 +204,10 @@ export const childConsent: Scenario = {
     {
       kind: 'fill',
       target: '@child-birth',
-      value: () => ymFromToday(36),
-      say: n('태어난 해와 달', '생일 날짜 대신 태어난 해와 달만 받아요. 달력에서 고르는 칸이라 한 번에 골라요.'),
+      value: () => ymFromToday(36).slice(0, 4),
+      say: n('태어난 해와 달', '생일 날짜 대신 태어난 해와 달만 받아요. 해와 달을 각각 골라요.'),
     },
+    { kind: 'fill', target: '@child-birth-month', value: () => String(Number(ymFromToday(36).slice(5, 7))) },
     { kind: 'say', target: '#child-birth-hint', say: n('나이는 개월로만 세요', '고른 달로 지금 나이를 보여 드려요. 날짜는 저장하지 않아요.', 'device') },
     {
       kind: 'click',

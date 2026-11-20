@@ -2288,3 +2288,103 @@ input[type='date']::-webkit-date-and-time-value {
     border-color: transparent;
   }
 }
+
+/* ── Figma 개편: 로그인·가입(1-3, 1-4, 5-1) ── */
+.auth-page {
+  padding-top: 24px;
+}
+
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 32px;
+}
+
+/* 로그인 제목: 로고 아래 작은 글자를 넓게 띄운다(Figma "Login"). 노랑 글자는 대비가 모자라 갈색을 쓴다. */
+.auth-title {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--brand);
+}
+
+/* 로그인은 칸 이름 대신 칸 안의 흐린 글자로 보여 준다(이름은 화면 읽기 프로그램에 그대로 읽힌다). */
+.auth-login label.field > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.auth-page input[type='text'],
+.auth-page input[type='email'],
+.auth-page input[type='password'] {
+  border-radius: 14px;
+  border-color: var(--auth-line, #f6d48c);
+}
+
+.auth-page .btn.block {
+  min-height: 56px;
+  border-radius: 14px;
+}
+
+.auth-page .card {
+  border-radius: 14px;
+}
+
+/* 보호자 / 기관 선생님: 크림 바탕 위 흰 알약이 고른 쪽 */
+.auth-tabs {
+  max-width: 240px;
+  margin: 0 auto 24px;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.auth-tabs button {
+  border-radius: 999px;
+}
+
+.auth-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+/* 기관 선생님을 고르면 보랏빛(Figma 5-1) */
+.auth-teacher {
+  --auth-line: #e4d8f6;
+}
+
+.auth-teacher .auth-tabs {
+  background: var(--lavender);
+}
+
+.auth-teacher .btn.block[type='submit'] {
+  background: #e6dbf8;
+  color: var(--lavender-ink);
+}
+
+.auth-teacher .link-btn {
+  color: #7a5bb3;
+}
+
+:root[data-theme^='hc-'] .auth-page input,
+:root[data-theme^='hc-'] .auth-teacher .btn.block[type='submit'] {
+  border-color: var(--control);
+}
+
+/* 로그인은 칸 이름을 숨겨서 '보기' 단추를 칸 높이에 맞춘다. */
+.auth-login .pw-field .pw-toggle {
+  top: 4px;
+}
+
+.auth-teacher .pw-toggle {
+  color: #7a5bb3;
+}
+
+.auth-tabs {
+  max-width: 260px;
+}
