@@ -1539,3 +1539,38 @@
 .invite-card-exp {
   font-size: 12px;
 }
+
+/* 영상 기록 화면의 'AI 관찰 기록 꺼짐 / 선생님 공유 꺼짐' 안내(AiShareHint) */
+.ai-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  text-decoration: none;
+}
+
+.ai-hint-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ai-hint-text span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ai-hint-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 700;
+}

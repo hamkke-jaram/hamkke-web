@@ -26,6 +26,7 @@ import { useReviewAccess } from '../../ai/ReviewResult';
 import { refocus } from '../../components/feedback';
 import { ErrorText, SupportList, formatDuration, useLoad } from '../../components/ui';
 import { firstSentence } from './coachText';
+import AiShareHint from './AiShareHint';
 import { ChevronIcon } from './icons';
 import { useCueOnce } from './parentMotion';
 import './parent.css';
@@ -118,6 +119,8 @@ function ChildRecord({ id }: { id: number }) {
     [id, aiOn],
   );
   const aiAgreed = aiOn && consent.data?.agreed === true;
+  // 안내(AiShareHint)용: 동의 상태를 아직 모르면 null로 두어 잘못된 안내를 띄우지 않는다.
+  const hintAgreed = consent.data ? consent.data.agreed === true : null;
   const maximumFrames = aiAgreed && consent.data?.maxFrames === MAX_UPLOAD_FRAMES ? MAX_UPLOAD_FRAMES : MAX_FRAMES;
   // AI 서버가 지금 관찰 기록을 만들 수 있는지 미리 확인한다. 준비되지 않았으면 숫자 기록만 남기고 사진은 보내지 않는다.
   const { health: aiHealth, recheck: recheckAi } = useAiHealth(aiAgreed);
@@ -405,6 +408,7 @@ function ChildRecord({ id }: { id: number }) {
             : '영상은 이 폰 안에서만 분석하고, 서버에는 숫자 3개만 보내요.'}{' '}
           처음 분석할 때는 분석 도구(약 17MB)를 내려받아요. 와이파이 연결을 권해요. 분석하는 동안 화면을 켜 두세요.
         </p>
+        <AiShareHint childId={id} aiOn={aiOn} agreed={hintAgreed} />
       </div>
     );
   }
@@ -627,6 +631,8 @@ function ChildRecord({ id }: { id: number }) {
           onRetry={fileRef.current ? () => makeObservation(record.recordedAt) : undefined}
         />
       )}
+
+      <AiShareHint childId={id} aiOn={aiOn} agreed={hintAgreed} />
 
       {/* replace: 저장을 마친 기록 화면은 방문 기록에서 뺀다(앱의 뒤로 가기가 끝난 기록 화면으로 돌아가지 않게). */}
       <Link to={`/p/children/${id}`} replace className="btn block" data-demo="record-done">
