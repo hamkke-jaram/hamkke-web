@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import Facilities, { FacilityCard } from './Facilities';
+import Facilities, { FacilitiesEmptyState, FacilityCard } from './Facilities';
 import {
   CATEGORY_LABEL,
   FACILITY_CATEGORIES,
@@ -167,6 +167,28 @@ describe('기관 카드', () => {
 });
 
 describe('화면', () => {
+  it('조건 없이 전국 목록이 0곳이면 준비 안내와 상담 · 기관 안내 링크를 보여 준다', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter><FacilitiesEmptyState sido="" category={null} q="" total={0} /></MemoryRouter>,
+    );
+    expect(html).toContain('지역 기관 목록을 준비하고 있어요');
+    expect(html).toMatch(/href="\/support"[^>]*>상담 · 기관 안내<\/a>/);
+    expect(html).not.toContain('조건에 맞는 기관이 없어요');
+  });
+
+  it.each([
+    { sido: '경기도' },
+    { category: 'SPECIAL_SCHOOL' as const },
+    { q: '해오름' },
+  ])('범위를 좁힌 조건 %o에서 0곳이면 기존 검색 안내를 보여 준다', (scope) => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter><FacilitiesEmptyState {...scope} total={0} /></MemoryRouter>,
+    );
+    expect(html).toContain('조건에 맞는 기관이 없어요');
+    expect(html).toContain('다른 지역이나 유형을 고르거나, 검색어를 바꿔 보세요.');
+    expect(html).not.toContain('지역 기관 목록을 준비하고 있어요');
+  });
+
   it('처음 그릴 때: 추천·인증이 아니라는 안내와 기록을 보내지 않는다는 안내, 지역·검색·유형 칩', () => {
     vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => undefined));
     const html = renderToStaticMarkup(

@@ -18,6 +18,7 @@ import {
   type Facility,
   type FacilityCategory,
   type FacilityPage,
+  type FacilityQuery,
 } from './facilityData';
 import './facilities.css';
 
@@ -32,7 +33,7 @@ export default function Facilities() {
   const [typed, setTyped] = useState('');
   const [q, setQ] = useState('');
   const [items, setItems] = useState<Facility[] | null>(null);
-  const [meta, setMeta] = useState<Pick<FacilityPage, 'total' | 'page' | 'counts'> | null>(null);
+  const [meta, setMeta] = useState<(Pick<FacilityPage, 'total' | 'page' | 'counts'> & { unfiltered: boolean }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -52,7 +53,7 @@ export default function Facilities() {
       .then((res) => {
         if (mine !== req.current) return;
         setItems(res.items ?? []);
-        setMeta({ total: res.total ?? 0, page: res.page ?? 0, counts: res.counts });
+        setMeta({ total: res.total ?? 0, page: res.page ?? 0, counts: res.counts, unfiltered: !sido && !category && !q });
       })
       .catch((e: unknown) => {
         if (mine !== req.current) return;
@@ -74,7 +75,7 @@ export default function Facilities() {
       const res = await fetchFacilities({ sido, category, q, page: meta.page + 1 });
       if (mine !== req.current) return;
       setItems((cur) => [...(cur ?? []), ...(res.items ?? [])]);
-      setMeta({ total: res.total ?? meta.total, page: res.page ?? meta.page + 1, counts: res.counts ?? meta.counts });
+      setMeta({ ...meta, total: res.total ?? meta.total, page: res.page ?? meta.page + 1, counts: res.counts ?? meta.counts });
     } catch (e) {
       if (mine === req.current) setMoreError(e);
     } finally {
@@ -205,9 +206,7 @@ export default function Facilities() {
           <p>잠시 뒤에 다시 시도해 주세요. 급한 도움은 <Link to="/support">상담 · 기관 안내</Link>의 전화번호로 연락할 수 있어요.</p>
         </EmptyState>
       ) : items && items.length === 0 ? (
-        <EmptyState mascot="dome" mascotSize={120} title="조건에 맞는 기관이 없어요">
-          <p>다른 지역이나 유형을 고르거나, 검색어를 바꿔 보세요.</p>
-        </EmptyState>
+        <FacilitiesEmptyState sido={sido} category={category} q={q} total={!loading && meta?.unfiltered ? meta.total : undefined} />
       ) : items ? (
         <>
           <ul className={`fac-list stagger${loading ? ' is-loading' : ''}`} aria-busy={loading} data-demo="facilities-list">
@@ -231,6 +230,21 @@ export default function Facilities() {
         아니에요.
       </p>
     </div>
+  );
+}
+
+export function FacilitiesEmptyState({ sido, category, q, total }: Pick<FacilityQuery, 'sido' | 'category' | 'q'> & { total?: number }) {
+  if (!sido && !category && !q && total === 0) {
+    return (
+      <EmptyState mascot="dome" mascotSize={120} title="지역 기관 목록을 준비하고 있어요" action={
+        <Link to="/support" className="btn block secondary">상담 · 기관 안내</Link>
+      } />
+    );
+  }
+  return (
+    <EmptyState mascot="dome" mascotSize={120} title="조건에 맞는 기관이 없어요">
+      <p>다른 지역이나 유형을 고르거나, 검색어를 바꿔 보세요.</p>
+    </EmptyState>
   );
 }
 
