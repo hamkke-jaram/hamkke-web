@@ -5,6 +5,7 @@ import Mascot from './Mascot';
 const SEEN_KEY = 'hj.splash.seen';
 /** 스플래시를 보여 주는 시간(ms). 길면 시연·재방문이 답답해서 짧게 둔다. */
 const SHOW_MS = 1100;
+const FADE_MS = 350;
 
 function seen(): boolean {
   try {
@@ -23,18 +24,18 @@ export default function Splash() {
   const [phase, setPhase] = useState<'show' | 'leave' | 'gone'>(() => (seen() ? 'gone' : 'show'));
 
   useEffect(() => {
-    if (phase !== 'show') return;
+    if (phase === 'gone') return;
+    if (phase === 'leave') {
+      const timer = window.setTimeout(() => setPhase('gone'), FADE_MS);
+      return () => window.clearTimeout(timer);
+    }
     try {
       sessionStorage.setItem(SEEN_KEY, '1');
     } catch {
       // 저장소를 못 쓰는 창이면 다음에 한 번 더 보일 뿐이다.
     }
-    const leave = window.setTimeout(() => setPhase('leave'), SHOW_MS);
-    const gone = window.setTimeout(() => setPhase('gone'), SHOW_MS + 350);
-    return () => {
-      window.clearTimeout(leave);
-      window.clearTimeout(gone);
-    };
+    const timer = window.setTimeout(() => setPhase('leave'), SHOW_MS);
+    return () => window.clearTimeout(timer);
   }, [phase]);
 
   if (phase === 'gone') return null;
