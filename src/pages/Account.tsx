@@ -378,6 +378,16 @@ export default function Account() {
                 ›
               </span>
             </Link>
+            {/* AI 관찰 기록은 디자인 개편으로 아이 홈에서 빠졌다. 켜기·끄기와 기록 지우기는 늘 닿을 수 있어야 해서 여기 둔다. */}
+            {(kids.data ?? []).map((k) => (
+              <Link key={k.id} to={`/p/children/${k.id}/ai`} className="menu-row" data-demo="account-ai-link">
+                <Icon name="consent" />
+                <span className="menu-text">{kids.data && kids.data.length > 1 ? `AI 관찰 기록 · ${k.nickname}` : 'AI 관찰 기록'}</span>
+                <span className="menu-chev" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+            ))}
           </nav>
         </>
       )}

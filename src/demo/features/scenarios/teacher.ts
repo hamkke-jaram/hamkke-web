@@ -194,9 +194,9 @@ export const teacherNotes: Scenario = {
     { kind: 'as', account: 'parent', say: n('보호자 화면으로', '이제 보호자 계정으로 바꿔요.') },
     {
       kind: 'goto',
-      path: childHome,
-      target: '#childhome-story-h',
-      say: n('선생님 이야기', '방금 쓴 목표와 메모가 보여요. 집에서의 기록과 기관의 관찰이 한 화면에서 이어져요.'),
+      path: (d) => `${childHome(d)}/stories`,
+      target: '@pstory-list',
+      say: n('선생님 이야기', '방금 쓴 목표와 메모가 보여요. 아이 홈의 둥근 버튼 → "선생님 이야기"로 오는 화면이에요.'),
     },
   ],
 };

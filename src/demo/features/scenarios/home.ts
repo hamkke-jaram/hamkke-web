@@ -144,7 +144,7 @@ export const coaching: Scenario = {
     { kind: 'goto', path: childHome },
     {
       kind: 'do',
-      uses: ['#childhome-coach-h', '@coach-evidence', '@coach-tried'],
+      uses: ['#childhome-coach-h', '@coach-open', '@coach-evidence', '@coach-tried'],
       run: async (ctx) => {
         if (!ctx.driver.exists('#childhome-coach-h')) {
           await ctx.say(n('카드가 아직 없어요', '예시 기록으로 카드가 만들어지지 않았어요. 이 시연은 여기서 마칠게요.'));
@@ -154,6 +154,9 @@ export const coaching: Scenario = {
           n('이번 코칭', '기록 변화에 맞춰 전문가가 쓴 카드 한 장을 골라 보여 줘요. 앱이 조언 문장을 새로 만들지 않아요.'),
           '#childhome-coach-h',
         );
+        // 디자인 개편(Figma 홈1)으로 출처와 '오늘 해봤어요'는 카드를 눌러 여는 '오늘의 코칭' 자세히 보기에 있다.
+        await ctx.driver.click('@coach-open');
+        await ctx.driver.waitRoute(/\/coaching\/\d+$/, { signal: ctx.skipSignal, timeout: 8000 });
         await ctx.say(n('출처와 작성·검수', '카드마다 근거, 출처, 쓴 사람과 검수한 사람을 함께 보여 줘요.'), '@coach-evidence');
         if (!ctx.driver.exists('@coach-tried')) {
           await ctx.say(n('이미 해봤어요', '이 카드는 이미 "해봤어요"로 남겨져 있어요.'));
@@ -183,7 +186,7 @@ export const aiConsent: Scenario = {
     aiOn
       ? [
           { kind: 'as', account: 'parent' },
-          { kind: 'goto', path: childHome, target: '@ai-card', say: n('AI 관찰 기록', '지금은 꺼져 있어서 사진을 한 장도 보내지 않아요.') },
+          { kind: 'goto', path: (d) => `${childHome(d)}/ai`, target: '@ai-card', say: n('AI 관찰 기록', '지금은 꺼져 있어서 사진을 한 장도 보내지 않아요.') },
           { kind: 'click', target: '@ai-open' },
           {
             kind: 'say',
@@ -233,7 +236,7 @@ export const aiConsent: Scenario = {
         ]
       : [
           { kind: 'as', account: 'parent' },
-          { kind: 'goto', path: childHome },
+          { kind: 'goto', path: (d) => `${childHome(d)}/ai` },
           {
             kind: 'say',
             say: n('지금은 AI 서버가 꺼져 있어요', '그래서 켜는 카드가 보이지 않아요. 켜져 있으면 무엇이 어디로 가는지 읽고 체크한 뒤에만 켤 수 있어요.', 'ai'),
@@ -255,8 +258,12 @@ export const childEdit: Scenario = {
   minutes: 1,
   steps: () => [
     { kind: 'as', account: 'parent' },
-    { kind: 'goto', path: childHome, target: '@childhome-edit-link', say: n('정보 고치기', '아이 이름 옆 "정보 고치기"를 눌러요.') },
-    { kind: 'click', target: '@childhome-edit-link' },
+    {
+      kind: 'goto',
+      path: (d) => `${childHome(d)}/edit`,
+      target: '@child-edit-nickname',
+      say: n('정보 고치기', '설정 → 등록된 아이에서 "수정"을 누르면 오는 화면이에요.'),
+    },
     {
       kind: 'type',
       target: '@child-edit-nickname',
@@ -283,8 +290,8 @@ export const recordsList: Scenario = {
   minutes: 1,
   steps: () => [
     { kind: 'as', account: 'parent' },
-    { kind: 'goto', path: childHome, target: '@childhome-records-link', say: n('기록 목록', '주간 기록 아래 "기록 하나씩 보기·지우기"로 가요.') },
-    { kind: 'click', target: '@childhome-records-link' },
+    { kind: 'goto', path: (d) => `${childHome(d)}/week`, target: '@week-records-link', say: n('기록 목록', '주간 기록 화면 아래 "기록 하나씩 보기·지우기"로 가요.') },
+    { kind: 'click', target: '@week-records-link' },
     { kind: 'wait', route: /\/records$/ },
     { kind: 'click', target: '@records-delete', say: n('한 건 지우기', '맨 위 기록을 지워 볼게요.') },
     { kind: 'say', target: '@records-delete-confirm', say: n('한 번 더 확인해요', '지우면 되돌릴 수 없어서 한 번 더 물어요.') },

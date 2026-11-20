@@ -14,7 +14,7 @@ import './parent.css';
 /*
  * Figma 2판 코칭 화면 두 개.
  * - /p/children/:id/coaching        '홈_전체보기': 달별로 받은 코칭 카드 목록(‹ 2026년 11월 ›).
- * - /p/children/:id/coaching/:did   '오늘의 코칭': 색 띠(그림·제목·한 줄) → 이렇게 해주세요(단계) → 왜 도움이 될까요?(근거·출처) → 확인하고 홈으로.
+ * - /p/children/:id/coaching/:did   '오늘의 코칭': 색 띠(그림·제목·한 줄) → 이렇게 해주세요(단계) → 왜 도움이 될까요?(근거·출처) → 홈으로 가기.
  * 카드 내용은 서버의 코칭 카드 그대로다(사람이 쓰고 출처가 있는 카드). 단계는 본문 문장을 나눈 것이다.
  */
 
@@ -167,7 +167,7 @@ export function CoachingDetail() {
       </section>
 
       <button type="button" className="btn block cd-done" onClick={() => nav(`/p/children/${id}`)}>
-        확인하고 홈으로
+        홈으로 가기
       </button>
     </div>
   );
