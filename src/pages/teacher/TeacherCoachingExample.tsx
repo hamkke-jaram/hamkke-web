@@ -45,7 +45,7 @@ function Example({ childId, exampleId }: { childId: number; exampleId: Observati
   return <>
     {review && !editing ? <>
       <ReviewedExample review={review} exampleId={exampleId} />
-      <p className="muted">같은 기기에서 보호자 체험 계정으로 로그인한 뒤 아이 홈의 해당 영상 예시를 열면 전달한 내용을 볼 수 있어요.</p>
+      <p className="muted">같은 기기에서 보호자 체험 계정으로 로그인한 뒤 설정에서 AI 관찰 기록을 열고 해당 영상 예시를 고르면 전달한 내용을 볼 수 있어요.</p>
       <button className="btn secondary block" onClick={() => setEditing(true)}>예시 다시 검토하기</button>
     </> : <>
       <section>
