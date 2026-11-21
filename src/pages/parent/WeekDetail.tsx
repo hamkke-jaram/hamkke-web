@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { RecordItem, WeekSummary } from '../../api/types';
 import SubHead from '../../components/SubHead';
-import { Loading, WeeklyChart, WeeklyTable, loadStateView, useLoad } from '../../components/ui';
+import { Loading, WeeklyChart, WeeklyTable, formatDuration, loadStateView, useLoad } from '../../components/ui';
 import WeekCard from './WeekCard';
 import { thisWeekStats } from './week';
 import './parent.css';
@@ -58,7 +58,8 @@ export default function WeekDetail() {
               <ul className="wd-stats" aria-label="가장 최근 영상의 수치">
                 <li>
                   <span className="wd-stat-label">함께한 시간</span>
-                  <strong className="wd-stat-value">{Math.round(last.jointPlaySeconds / 60)}분</strong>
+                  {/* 1분이 안 되는 영상도 많아서 분으로 반올림하지 않는다(12초가 '0분'으로 보이던 문제). */}
+                  <strong className="wd-stat-value">{formatDuration(last.jointPlaySeconds)}</strong>
                   <span className="wd-stat-note">이번 영상</span>
                 </li>
                 <li>
@@ -66,8 +67,9 @@ export default function WeekDetail() {
                   <strong className="wd-stat-value">
                     {last.responseLatencySec == null ? '—' : `${last.responseLatencySec.toFixed(1)}초`}
                   </strong>
+                  {/* 분석 결과 화면과 같은 문장. 반응 시간을 재지 못했으면 주고받은 횟수도 말하지 않는다. */}
                   <span className="wd-stat-note">
-                    {last.childBidCount > 0 ? `${last.childBidCount}번 주고 받았어요` : '주고받은 소리 없음'}
+                    {last.responseLatencySec == null ? '이번 영상에선 살펴보기 어려웠어요' : `${last.respondedBidCount}번 주고받았어요`}
                   </span>
                 </li>
                 <li>
