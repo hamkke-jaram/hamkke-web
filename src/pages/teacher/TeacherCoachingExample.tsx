@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { ReviewedExample } from '../../ai/DemoObservationExample';
 import { EvidenceItem } from '../../ai/ReviewResult';
+import { ReviewTextarea } from '../../ai/ReviewTextarea';
 import { formatClock } from '../../ai/labels';
 import { useAuth } from '../../auth/AuthContext';
 import { isDemoWorkspaceChild, publishedDemoReview, publishDemoReview } from '../../auth/demoLogin';
@@ -76,26 +77,26 @@ function Example({ childId, exampleId }: { childId: number; exampleId: Observati
       </section>
       <label className="field">
         <span>보호자에게 전할 선생님 관찰 메모</span>
-        <textarea data-demo="qr-flow-summary" rows={3} maxLength={500} value={summary}
+        <ReviewTextarea data-demo="qr-flow-summary" rows={3} maxLength={500} value={summary}
           onChange={event => setSummary(event.target.value)} />
       </label>
       <label className="check"><input type="checkbox" data-demo="qr-flow-select" checked={includeAction}
         onChange={event => setIncludeAction(event.target.checked)} />이 제안을 검토해 전달하기</label>
       {includeAction && <>
         <label className="field"><span>보호자에게 전할 조치</span>
-          <textarea data-demo="qr-flow-action" rows={3} maxLength={500} value={action} onChange={event => setAction(event.target.value)} />
+          <ReviewTextarea data-demo="qr-flow-action" rows={3} maxLength={500} value={action} onChange={event => setAction(event.target.value)} />
         </label>
         <label className="field"><span>선생님이 판단한 이유 (선택)</span>
-          <textarea data-demo="qr-flow-rationale" rows={2} maxLength={500} value={rationale} onChange={event => setRationale(event.target.value)} />
+          <ReviewTextarea data-demo="qr-flow-rationale" rows={2} maxLength={500} value={rationale} onChange={event => setRationale(event.target.value)} />
         </label>
       </>}
       <details className="disclosure">
         <summary>선생님 조치 직접 추가</summary>
         <label className="field"><span>추가 조치 (선택)</span>
-          <textarea rows={2} maxLength={500} value={ownAction} onChange={event => setOwnAction(event.target.value)} />
+          <ReviewTextarea rows={2} maxLength={500} value={ownAction} onChange={event => setOwnAction(event.target.value)} />
         </label>
         <label className="field"><span>추가 조치의 이유 (선택)</span>
-          <textarea rows={2} maxLength={500} value={ownRationale} onChange={event => setOwnRationale(event.target.value)} />
+          <ReviewTextarea rows={2} maxLength={500} value={ownRationale} onChange={event => setOwnRationale(event.target.value)} />
         </label>
       </details>
       <button type="button" className="btn block" data-demo="qr-flow-publish"

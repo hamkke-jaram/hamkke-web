@@ -384,12 +384,32 @@ button.ai-moment[aria-pressed="true"] {
 .review-queue span, .evidence-scene { font-size: .875rem; }
 .review-scenes li { display: flex; gap: 8px; align-items: baseline; }
 .review-follow-up { display: flex; flex-wrap: wrap; gap: 8px; }
-.observation-review textarea { min-height: 88px; width: 100%; margin-bottom: 10px; }
+.observation-review .review-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 10px;
+  font: inherit;
+}
+.review-input > span, .review-input > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 14px 18px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+/* 같은 너비의 숨은 문장이 줄바꿈, 글꼴 로딩, 화면 회전에 맞춰 행 높이를 정한다. */
+.review-input > span { visibility: hidden; border: 1px solid transparent; }
+.review-input > textarea { min-height: 88px; resize: none; overflow: hidden; }
 .review-choice { margin: 12px 0; }
 .review-include { min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: .9rem; }
 .review-include input { width: 18px; height: 18px; flex: none; }
 .review-action-fields { margin-top: 8px; }
-.review-action-fields textarea { min-height: 68px; margin-bottom: 0; }
+.review-action-fields .review-input { margin-bottom: 0; }
+.review-action-fields textarea { min-height: 68px; }
 .review-own, .review-original { border-top: 1px solid var(--line); padding-top: 8px; margin: 12px 0; }
 .review-own summary, .review-original summary { padding-block: 10px; cursor: pointer; font-weight: 600; }
 .evidence-item + .evidence-item { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }

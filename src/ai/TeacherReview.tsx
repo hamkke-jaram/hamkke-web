@@ -12,6 +12,7 @@ import { formatDate, Loading, loadStateView, MoreButton } from '../components/ui
 import { useSharedDetail } from '../pages/teacher/useSharedDetail';
 import { EvidenceItem, observationNeedsReview, ReviewedResult } from './ReviewResult';
 import { sourceUrl } from './EvidenceDetails';
+import { ReviewTextarea } from './ReviewTextarea';
 import { ReviewFollowUp, ReviewScene } from './TeacherReviewDisplay';
 import './ai.css';
 
@@ -124,12 +125,12 @@ function RecommendationFields({ value, disabled, own = false, onChange }: {
   return <div className="review-action-fields">
     <label className="field">
       <span>{own ? '선생님이 제안하는 조치' : '보호자에게 전할 조치'}</span>
-      <textarea data-demo={own ? 'review-own-action' : 'review-action'} rows={2} maxLength={REVIEW_TEXT_LIMIT}
+      <ReviewTextarea data-demo={own ? 'review-own-action' : 'review-action'} rows={2} maxLength={REVIEW_TEXT_LIMIT}
         value={value.action} disabled={disabled} onChange={e => onChange({ ...value, action: e.target.value })} />
     </label>
     <label className="field">
       <span>선생님 판단 근거 (선택)</span>
-      <textarea data-demo={own ? 'review-own-rationale' : 'review-rationale'} rows={2} maxLength={REVIEW_TEXT_LIMIT}
+      <ReviewTextarea data-demo={own ? 'review-own-rationale' : 'review-rationale'} rows={2} maxLength={REVIEW_TEXT_LIMIT}
         value={value.rationale} disabled={disabled}
         placeholder="아이의 평소 모습이나 선생님이 직접 확인한 점을 적어 주세요."
         onChange={e => onChange({ ...value, rationale: e.target.value })} />
@@ -236,7 +237,7 @@ function ReviewEditor({ childId, observation, display, path, reload, cache }: {
   return <>
     <ReviewScene observation={observation} display={display} />
     <section aria-labelledby="review-heading"><h2 id="review-heading"><label htmlFor="review-summary">보호자에게 전할 관찰 내용</label></h2>
-      <textarea id="review-summary" data-demo="review-summary" rows={3} maxLength={REVIEW_TEXT_LIMIT}
+      <ReviewTextarea id="review-summary" data-demo="review-summary" rows={3} maxLength={REVIEW_TEXT_LIMIT}
         value={draft.summary} disabled={publishing} placeholder="장면에서 확인한 행동을 적어 주세요."
         onChange={e => {
           active.current?.abort(); active.current = null;
