@@ -68,9 +68,10 @@ afterEach(() => {
 });
 
 describe('선생님 이야기 초안', () => {
-  it('이야기를 저장하지 않고, 선택한 아이 번호와 교사의 메모를 AI 경로에만 보낸다', async () => {
-    const memo = '블록을 두 개 쌓고 파란 블록을 건넸어요.';
-    const draft = { title: '블록 놀이', content: memo };
+  it.each([
+    { memo: '블록을 두 개 쌓고 파란 블록을 건넸어요.', draft: { title: '블록 놀이', content: '블록을 두 개 쌓고 파란 블록을 건넸어요.' } },
+    { memo: '', draft: { title: '가정에서의 모습', content: '요즘 집에서 즐겨 하는 놀이가 있다면 알려 주세요.' } },
+  ])('이야기를 저장하지 않고 빈 메모도 AI 경로에만 보낸다', async ({ memo, draft }) => {
     const before = vi.fn();
     const after = vi.fn();
     setApiObserver({ before, after });
