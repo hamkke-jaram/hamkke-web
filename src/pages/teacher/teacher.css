@@ -557,7 +557,7 @@ div.story-attach-main {
   min-height: 64px;
   margin-bottom: 32px;
   border-radius: 16px;
-  background: #e8dcfa;
+  background: var(--lavender-strong);
   color: var(--lavender-ink);
   font-size: 19px;
   font-weight: 700;
@@ -678,7 +678,7 @@ div.story-attach-main {
 .btn.story-send {
   min-height: 56px;
   border-radius: 14px;
-  background: #e8dcfa;
+  background: var(--lavender-strong);
   color: var(--lavender-ink);
 }
 
@@ -696,7 +696,7 @@ div.story-attach-main {
 .invite-actions .btn.block {
   min-height: 56px;
   border-radius: 14px;
-  background: #e8dcfa;
+  background: var(--lavender-strong);
   color: var(--lavender-ink);
 }
 
@@ -712,7 +712,7 @@ div.story-attach-main {
 /* 선생님 홈의 둥근 버튼은 연보라(Figma 5-4) */
 .th-home .fab-toggle {
   border-color: transparent;
-  background: #e8dcfa;
+  background: var(--lavender-strong);
   color: var(--lavender-ink);
 }
 

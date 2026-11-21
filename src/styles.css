@@ -21,6 +21,8 @@
   /* 코칭 카드·'왜 도움이 될까요?'의 보랏빛 면과 그 위 제목 글자, 안내문 회색 면 */
   --lavender: #f1eafb;
   --lavender-ink: #2e1f3e;
+  /* 선생님 쪽 연보라 버튼(이야기 작성·메모 보내기·연결하기·둥근 버튼) 바탕. 글자는 --lavender-ink */
+  --lavender-strong: #e8dcfa;
   --neutral-box: #f4f3f0;
   --control: #946c00;
   --brand: #8a4b00;
@@ -65,6 +67,7 @@
     --focus: #8ab4ff;
     --lavender: #2b2238;
     --lavender-ink: #efe6ff;
+    --lavender-strong: #3d3052;
     --neutral-box: #2a221c;
     color-scheme: dark;
   }
@@ -92,6 +95,7 @@
   --focus: #8ab4ff;
   --lavender: #2b2238;
   --lavender-ink: #efe6ff;
+  --lavender-strong: #3d3052;
   --neutral-box: #2a221c;
   color-scheme: dark;
 }

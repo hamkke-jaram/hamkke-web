@@ -32,16 +32,26 @@ export class SeedError extends Error {
   }
 }
 
+/** 연결이 끊기거나(휴대폰 와이파이) 서버가 꺼져 있을 때. 브라우저의 'Failed to fetch' 대신 보여 준다. 다시 누르면 이어서 준비한다. */
+export const SEED_OFFLINE = '서버에 연결하지 못했어요. 와이파이 연결을 확인하고 다시 눌러 주세요.';
+
 export async function demoRequest<T>(token: string | null, method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(BASE + path, {
-    method,
-    headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
+  let res: Response;
+  let text: string;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    // 응답 본문을 받는 도중에 끊기는 경우도 있다(ERR_INCOMPLETE_CHUNKED_ENCODING).
+    text = await res.text();
+  } catch {
+    throw new SeedError(0, SEED_OFFLINE);
+  }
   let data: unknown;
   try {
     data = text ? JSON.parse(text) : undefined;
@@ -50,7 +60,9 @@ export async function demoRequest<T>(token: string | null, method: string, path:
   }
   if (!res.ok) {
     const msg = (data as { message?: string } | undefined)?.message;
-    throw new SeedError(res.status, msg ? `${msg} (${res.status})` : `데모 데이터를 만들지 못했어요. (${res.status})`);
+    if (msg) throw new SeedError(res.status, `${msg} (${res.status})`);
+    // 서버 메시지가 없는 5xx는 개발 서버 프록시가 API에 닿지 못한 것(서버가 꺼져 있거나 다시 켜지는 중)이다.
+    throw new SeedError(res.status, res.status >= 500 ? `${SEED_OFFLINE} (${res.status})` : `데모 데이터를 만들지 못했어요. (${res.status})`);
   }
   return data as T;
 }

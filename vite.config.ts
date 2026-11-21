@@ -1,17 +1,58 @@
+import { createSocket } from 'node:dgram';
 import { networkInterfaces } from 'node:os';
 import type { AddressInfo } from 'node:net';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import QRCode from 'qrcode';
 
-/** 같은 와이파이의 휴대폰이 닿을 수 있는 이 컴퓨터의 주소(IPv4, 사설망 우선). 없으면 null. */
-function lanAddress(): string | null {
-  const all = Object.values(networkInterfaces())
-    .flat()
-    .filter((i): i is NonNullable<typeof i> => !!i && i.family === 'IPv4' && !i.internal)
-    .map((i) => i.address);
-  const priv = all.find((a) => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a));
-  return priv ?? all[0] ?? null;
+/** 휴대폰이 닿지 못하는 가상 네트워크(WSL·Hyper-V·VirtualBox·VMware·Docker·VPN). QR 주소로 고르지 않는다. */
+const VIRTUAL = /vethernet|wsl|hyper-v|virtualbox|vbox|vmware|vmnet|docker|br-|veth|tailscale|zerotier|utun|tun\d|tap\d/i;
+const PRIVATE = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/;
+
+/** 바깥으로 나가는 기본 경로의 이 컴퓨터 주소. UDP는 connect만 하고 아무것도 보내지 않는다. 경로가 없으면 null. */
+function defaultRouteAddress(): Promise<string | null> {
+  return new Promise((resolve) => {
+    const socket = createSocket('udp4');
+    const done = (value: string | null) => {
+      socket.close();
+      resolve(value);
+    };
+    socket.once('error', () => done(null));
+    socket.connect(53, '1.1.1.1', () => {
+      try {
+        done(socket.address().address);
+      } catch {
+        done(null);
+      }
+    });
+  });
+}
+
+/**
+ * 개발 서버 프록시가 API·AI 서버 응답의 'Connection: close'를 휴대폰 쪽 응답에 그대로 붙이지 않게 한다.
+ * 붙이면 개발 서버가 응답 직후 휴대폰과의 연결을 끊어, 와이파이로 붙은 휴대폰(QR 체험)에서 응답 끝이 잘리거나
+ * (ERR_INCOMPLETE_CHUNKED_ENCODING) 다음 요청이 'Failed to fetch'로 실패했다. 휴대폰과의 연결은 개발 서버가 따로 관리한다.
+ */
+function keepPhoneConnection(res: { headers: Record<string, unknown> }) {
+  delete res.headers.connection;
+}
+
+/**
+ * 같은 와이파이의 휴대폰이 닿을 수 있는 이 컴퓨터의 주소(IPv4). 없으면 null.
+ * 1) HAMKKE_LAN_HOST 로 정했으면 그 주소, 2) 기본 경로의 주소(가상 네트워크가 아니면),
+ * 3) 가상 네트워크를 뺀 사설망 주소. 윈도우는 WSL·Hyper-V 가상 어댑터(172.17.x 등)가 와이파이보다 먼저 나와
+ * 이름만으로 고르면 휴대폰이 열 수 없는 주소가 QR에 들어간다.
+ */
+async function lanAddress(): Promise<string | null> {
+  const forced = process.env.HAMKKE_LAN_HOST?.trim();
+  if (forced) return forced;
+  const all = Object.entries(networkInterfaces()).flatMap(([name, list]) =>
+    (list ?? []).filter((i) => i.family === 'IPv4' && !i.internal).map((i) => ({ name, address: i.address })),
+  );
+  const real = all.filter((i) => !VIRTUAL.test(i.name));
+  const viaRoute = await defaultRouteAddress();
+  if (viaRoute && real.some((i) => i.address === viaRoute)) return viaRoute;
+  return (real.find((i) => PRIVATE.test(i.address)) ?? real[0] ?? all.find((i) => PRIVATE.test(i.address)) ?? all[0])?.address ?? null;
 }
 
 /**
@@ -29,9 +70,9 @@ function phoneEntry(): Plugin {
         res.setHeader('Cache-Control', 'no-store');
         res.end(JSON.stringify({ url }));
       });
-      server.httpServer?.once('listening', () => {
+      server.httpServer?.once('listening', async () => {
         const host = server.config.server.host;
-        const ip = lanAddress();
+        const ip = host ? await lanAddress() : null;
         const addr = server.httpServer?.address() as AddressInfo | null;
         if (!host || !ip || !addr) return; // localhost에서만 열었으면 휴대폰이 닿지 못한다
         url = `http://${ip}:${addr.port}/`;
@@ -58,11 +99,26 @@ export default defineConfig({
         target: 'http://localhost:8080',
         configure: (proxy) => {
           proxy.on('proxyReq', (req) => req.removeHeader('origin'));
+          // 고치기 전 휴대폰에서 API 요청이 열에 하나꼴로 끊겼다(keepPhoneConnection).
+          proxy.on('proxyRes', keepPhoneConnection);
         },
       },
       // AI 관찰 기록: 장면 사진은 이 경로로만 AI 서버(hamkke-ai server)에 간다. 응답까지 1~3분 걸릴 수 있다.
-      '/ai/': { target: 'http://localhost:8090', timeout: 200_000, proxyTimeout: 200_000 },
+      // AI 서버 응답에도 같은 'Connection: close'가 붙어, 휴대폰에서 고치기 전 요청 절반 가까이(40번 중 19번)가 끊겼다.
+      '/ai/': {
+        target: 'http://localhost:8090',
+        timeout: 200_000,
+        proxyTimeout: 200_000,
+        configure: (proxy) => {
+          proxy.on('proxyRes', keepPhoneConnection);
+        },
+      },
     },
+  },
+  // 오디오 분석(@hamkke-jaram/analysis/audio)은 Web Worker 안에서만 불러와 vite가 시작할 때 찾지 못한다.
+  // 그러면 첫 분석 도중에 새 의존성을 발견해 화면을 통째로 다시 불러와 분석이 사라진다(QR 체험의 첫 기록). 미리 묶어 둔다.
+  optimizeDeps: {
+    include: ['@hamkke-jaram/analysis/audio'],
   },
   worker: {
     format: 'es',

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as client from '../api/client';
 import type { Policies, Role } from '../api/types';
 import { deleteCurrentDemoWorkspace, hasDemoConsent, isDemoWorkspaceChild, prepareDemoLogin, publishedDemoReview, publishDemoReview } from './demoLogin';
+import { SEED_OFFLINE } from '../demo/seed';
 
 const policies: Policies = {
   termsVersion: 't1', privacyVersion: 'p1', guardianVersion: 'g1', aiAnalysisVersion: 'ai1',
@@ -110,7 +111,8 @@ describe('실제 로그인용 예시 기록', () => {
 
   it('가입 응답을 받기 전에 연결이 끊겨도 다음 실행에서 미완성 계정을 확인하고 정리한다', async () => {
     loseSignup=true;
-    await expect(prepareDemoLogin('PARENT',policies)).rejects.toThrow('Lost response');
+    // 끊긴 연결은 브라우저 원문 대신 다시 누르라는 안내로 보인다(demo/seed.ts SEED_OFFLINE).
+    await expect(prepareDemoLogin('PARENT',policies)).rejects.toThrow(SEED_OFFLINE);
     const pendingId=accounts[0].id;
     const result=await prepareDemoLogin('PARENT',policies);
     expect(deleted).toEqual([pendingId]);
