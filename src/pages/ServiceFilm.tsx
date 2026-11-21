@@ -17,7 +17,7 @@ const films = {
   },
   iphone: {
     title: '아이폰 영상 관찰 시연',
-    asset: 'sinabro-iphone-observation-team-v1',
+    asset: 'sinabro-iphone-observation-white-v2',
     chapters: [
       [0, '영상 기록 시작'],
       [9, '앨범에서 영상 선택'],
@@ -35,9 +35,19 @@ export default function ServiceFilm({ film = 'service' }: { film?: keyof typeof 
   const [current, setCurrent] = useState(0);
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(false);
-  const { title, asset, chapters } = films[film];
+  const { title, chapters } = films[film];
+  const [asset, setAsset] = useState<string>(films[film].asset);
   const base = import.meta.env.BASE_URL + 'media/' + asset;
   const media = base + '.mp4';
+
+  function handleMediaError() {
+    // 전용 시연 파일을 설치하지 않은 환경에서도 함께 배포한 시연을 재생한다.
+    if (asset === films.iphone.asset) {
+      setAsset('sinabro-iphone-observation-team-v1');
+      return;
+    }
+    setFailed(true);
+  }
 
   function showScreen(video: HTMLVideoElement) {
     if (document.fullscreenElement || !window.matchMedia('(max-width: 560px) and (orientation: portrait)').matches) return;
@@ -69,7 +79,7 @@ export default function ServiceFilm({ film = 'service' }: { film?: keyof typeof 
           poster={base + '-cover.webp'} src={media}
           width={1920} height={1080}
           onPlay={(event) => { setStarted(true); showScreen(event.currentTarget); }}
-          onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)} onError={() => setFailed(true)}>
+          onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)} onError={handleMediaError}>
           <track kind="captions" src={base + '.ko.vtt'} srcLang="ko" label="한국어" />
         </video>
         {!started && !failed && (
