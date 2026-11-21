@@ -2,6 +2,23 @@ import { useRef, useState } from 'react';
 import { BackLink } from '../components/feedback';
 import './serviceFilm.css';
 
+const iphoneOpening = [
+  [0, '영상 기록 시작'],
+  [9, '앨범에서 영상 선택'],
+  [18, '휴대폰 분석'],
+  [28, 'AI 관찰 기록'],
+] as const;
+
+const bundledIphoneFilm = {
+  asset: 'sinabro-iphone-observation-team-v1',
+  chapters: [
+    ...iphoneOpening,
+    [40, '공개 근거 확인'],
+    [51, '교사 검토와 전달'],
+    [64, '보호자 결과 확인'],
+  ],
+} as const;
+
 const films = {
   service: {
     title: '시나브로 서비스 시연',
@@ -17,15 +34,13 @@ const films = {
   },
   iphone: {
     title: '아이폰 영상 관찰 시연',
-    asset: 'sinabro-iphone-observation-white-v3',
+    asset: 'sinabro-iphone-observation-white-v4',
     chapters: [
-      [0, '영상 기록 시작'],
-      [9, '앨범에서 영상 선택'],
-      [18, '휴대폰 분석'],
-      [28, 'AI 관찰 기록'],
-      [40, '공개 근거 확인'],
-      [51, '교사 검토와 전달'],
-      [64, '보호자 결과 확인'],
+      ...iphoneOpening,
+      [40, 'AI 분석 원리'],
+      [70, '공개 근거 확인'],
+      [81, '교사 검토와 전달'],
+      [94, '보호자 결과 확인'],
     ],
   },
 } as const;
@@ -35,15 +50,18 @@ export default function ServiceFilm({ film = 'service' }: { film?: keyof typeof 
   const [current, setCurrent] = useState(0);
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(false);
-  const { title, chapters } = films[film];
-  const [asset, setAsset] = useState<string>(films[film].asset);
+  const [usingBundledFilm, setUsingBundledFilm] = useState(false);
+  const { title } = films[film];
+  const { asset, chapters } = usingBundledFilm ? bundledIphoneFilm : films[film];
   const base = import.meta.env.BASE_URL + 'media/' + asset;
   const media = base + '.mp4';
 
   function handleMediaError() {
     // 전용 시연 파일을 설치하지 않은 환경에서도 함께 배포한 시연을 재생한다.
-    if (asset === films.iphone.asset) {
-      setAsset('sinabro-iphone-observation-team-v1');
+    if (film === 'iphone' && !usingBundledFilm) {
+      setUsingBundledFilm(true);
+      setStarted(false);
+      setCurrent(0);
       return;
     }
     setFailed(true);
@@ -75,7 +93,7 @@ export default function ServiceFilm({ film = 'service' }: { film?: keyof typeof 
         <h1>{title}</h1>
       </div>
       <div className="service-film-player">
-        <video ref={player} aria-label={title + ' 영상'} controls playsInline preload="metadata"
+        <video key={asset} ref={player} aria-label={title + ' 영상'} controls playsInline preload="metadata"
           poster={base + '-cover.webp'} src={media}
           width={1920} height={1080}
           onPlay={(event) => { setStarted(true); showScreen(event.currentTarget); }}
