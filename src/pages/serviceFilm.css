@@ -1,3 +1,4 @@
+.app:has(.service-film) { max-width: 1120px; }
 .service-film-heading {
   display: flex;
   align-items: center;
@@ -27,10 +28,9 @@
 }
 .service-film video {
   display: block;
-  width: min(100%, calc((100vh - 122px) * 390 / 844));
-  width: min(100%, calc((100svh - env(safe-area-inset-top) - 122px) * 390 / 844));
+  width: 100%;
   height: auto;
-  aspect-ratio: 390 / 844;
+  aspect-ratio: 16 / 9;
   object-fit: contain;
   margin-inline: auto;
   scroll-margin-block: calc(env(safe-area-inset-top) + 64px) 12px;
@@ -49,8 +49,6 @@
 @media (max-width: 560px) and (orientation: portrait) {
   .app:has(.service-film) .topbar { position: static; }
   .service-film video {
-    width: min(100%, calc(100vh * 390 / 844));
-    width: min(100%, calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 390 / 844));
     scroll-margin-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
     border-radius: 0;
   }

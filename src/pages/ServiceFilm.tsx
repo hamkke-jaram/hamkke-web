@@ -3,12 +3,12 @@ import { BackLink } from '../components/feedback';
 import './serviceFilm.css';
 
 const chapters = [
-  [0, '보호자가 기록 시작하기'],
-  [18.1, '앨범에서 영상 고르기'],
-  [28.566666666666666, '관찰 결과와 대응 읽기'],
-  [53.63333333333333, '선생님이 이야기 보내기'],
-  [73.23333333333333, '보호자가 읽고 답장하기'],
-  [90.06666666666666, '교사 검토와 전달 · 로컬 시연'],
+  [0, '영상 선택'],
+  [15, '휴대폰 분석'],
+  [30, 'AI 관찰 기록'],
+  [48, '교사가 근거 확인'],
+  [65, '교사 수정과 최종 확인'],
+  [83, '보호자에게 전달'],
 ] as const;
 
 export default function ServiceFilm() {
@@ -17,7 +17,7 @@ export default function ServiceFilm() {
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(false);
   const base = import.meta.env.BASE_URL + 'media/';
-  const media = base + 'sinabro-touch-v4.mp4';
+  const media = base + 'sinabro-flow-v5.mp4';
 
   function showScreen(video: HTMLVideoElement) {
     if (document.fullscreenElement || !window.matchMedia('(max-width: 560px) and (orientation: portrait)').matches) return;
@@ -42,15 +42,15 @@ export default function ServiceFilm() {
     <div className="service-film">
       <div className="service-film-heading">
         <BackLink />
-        <h1>휴대폰으로 보는 시나브로</h1>
+        <h1>시나브로 서비스 시연</h1>
       </div>
       <div className="service-film-player">
         <video ref={player} aria-label="시나브로 서비스 시연 영상" controls playsInline preload="metadata"
-          poster={base + 'sinabro-touch-v4-cover.webp'} src={media}
-          width={780} height={1688}
+          poster={base + 'sinabro-flow-v5-cover.webp'} src={media}
+          width={1920} height={1080}
           onPlay={(event) => { setStarted(true); showScreen(event.currentTarget); }}
           onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)} onError={() => setFailed(true)}>
-          <track kind="captions" src={base + 'sinabro-touch-v4.ko.vtt'} srcLang="ko" label="한국어" default />
+          <track kind="captions" src={base + 'sinabro-flow-v5.ko.vtt'} srcLang="ko" label="한국어" />
         </video>
         {!started && !failed && (
           <button type="button" className="service-film-start" onClick={() => jump(0)}>
