@@ -2,17 +2,13 @@ import { useRef, useState } from 'react';
 import { BackLink } from '../components/feedback';
 import './serviceFilm.css';
 
-const iphoneOpening = [
-  [0, '영상 기록 시작'],
-  [9, '앨범에서 영상 선택'],
-  [18, '휴대폰 분석'],
-  [28, 'AI 관찰 기록'],
-] as const;
-
 const bundledIphoneFilm = {
   asset: 'sinabro-iphone-observation-team-v1',
   chapters: [
-    ...iphoneOpening,
+    [0, '영상 기록 시작'],
+    [9, '앨범에서 영상 선택'],
+    [18, '휴대폰 분석'],
+    [28, 'AI 관찰 기록'],
     [40, '공개 근거 확인'],
     [51, '교사 검토와 전달'],
     [64, '보호자 결과 확인'],
@@ -34,13 +30,16 @@ const films = {
   },
   iphone: {
     title: '아이폰 영상 관찰 시연',
-    asset: 'sinabro-iphone-observation-white-v4',
+    asset: 'sinabro-iphone-observation-white-v5',
     chapters: [
-      ...iphoneOpening,
-      [40, 'AI 분석 원리'],
-      [70, '공개 근거 확인'],
-      [81, '교사 검토와 전달'],
-      [94, '보호자 결과 확인'],
+      [0, '영상 기록 시작'],
+      [6, '앨범에서 영상 선택'],
+      [12, '휴대폰 분석'],
+      [18, 'AI 관찰 기록'],
+      [25, 'AI 분석 원리'],
+      [55, '공개 근거 확인'],
+      [63, '교사 검토와 전달'],
+      [72, '보호자 결과 확인'],
     ],
   },
 } as const;
