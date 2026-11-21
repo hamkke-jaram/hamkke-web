@@ -16,3 +16,5 @@ public/mediapipe/
 !/public/media/sinabro-walkthrough-v3.mp4
 !/public/media/sinabro-touch-v4.mp4
 !/public/media/sinabro-flow-v5.mp4
+# 인물 식별 정보를 가린 QR 시연용 파일.
+!/public/media/sinabro-iphone-observation-team-v1.mp4

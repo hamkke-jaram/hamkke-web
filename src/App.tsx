@@ -65,7 +65,7 @@ const TeacherReviewDemo = import.meta.env.DEV && import.meta.env.VITE_TEACHER_RE
  */
 const NO_TOPBAR =
   /^\/(login|register|account|support(\/facilities)?|t\/link)\/?$|^\/p\/children(\/new)?\/?$|^\/p\/children\/\d+\/(ai|record|share|week|talk|coaching(\/\d+)?|stories(\/\d+)?)\/?$|^\/t\/children\/\d+\/(home-scenes|talk|coaching(\/[^/]+)?|story\/[^/]+|ai-reviews(\/\d+)?)\/?$/;
-const NO_BUDDY = /\/(record|observe|talk)$|^\/guide\/?$|^\/demo\/duo/;
+const NO_BUDDY = /\/(record|observe|talk)$|^\/guide(?:\/iphone)?\/?$|^\/demo\/duo/;
 
 /**
  * 화면 전환: 주소가 바뀌면 새 화면이 살짝 밀려 들어온다(앞으로 가기는 오른쪽에서, 뒤로 가기는 왼쪽에서).
@@ -189,6 +189,7 @@ function ServiceRoutes() {
         <Route path="/support" element={<Support />} />
         <Route path="/support/facilities" element={<Facilities />} />
         <Route path="/guide" element={<ServiceFilm />} />
+        <Route path="/guide/iphone" element={<RequireUser><ServiceFilm key="iphone" film="iphone" /></RequireUser>} />
         <Route path="/qr" element={<QrEntry />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
