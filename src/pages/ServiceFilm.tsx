@@ -17,7 +17,7 @@ const films = {
   },
   iphone: {
     title: '아이폰 영상 관찰 시연',
-    asset: 'sinabro-iphone-observation-white-v2',
+    asset: 'sinabro-iphone-observation-white-v3',
     chapters: [
       [0, '영상 기록 시작'],
       [9, '앨범에서 영상 선택'],
