@@ -5,7 +5,7 @@ import type { AiObservation } from '../api/types';
 import { formatDate } from '../components/ui';
 import { ADULT_RESPONSE_LABEL, CHILD_STATE_LABEL, SOURCE_LABEL, formatClock, labelsOf, peopleLabel } from './labels';
 import { contextGuidance, guidanceOptionsFor } from './momentGuidance.mjs';
-import { observationNeedsReview, PendingReview, ReviewedResult, type ReviewAccess } from './ReviewResult';
+import { observationNeedsReview, PendingReview, ReviewedResult, ReviewProgress, type ReviewAccess } from './ReviewResult';
 import './ai.css';
 
 /** 화면 아래에 늘 붙이는 문구(명세 8장). */
@@ -83,10 +83,13 @@ export default function ObservationCard({ observation: o, variant = 'card', onDe
 
       {reviewedWorkflow ? (
         o.reviewStatus === 'PUBLISHED' && o.publishedGuidance ? (
-          <ReviewedResult guidance={o.publishedGuidance} />
+          <>
+            {variant === 'card' && <ReviewProgress published />}
+            <ReviewedResult guidance={o.publishedGuidance} />
+          </>
         ) : teacher && childId ? (
           <Link className="btn secondary block" to={`/t/children/${childId}/ai-reviews/${o.id}`}>관찰 내용 검토하기</Link>
-        ) : <PendingReview childId={childId} access={reviewAccess} />
+        ) : <PendingReview childId={childId} access={reviewAccess} showProgress={variant === 'card'} />
       ) : <>
       {o.summary ? (
         <p className="ai-obs-summary">{o.summary}</p>

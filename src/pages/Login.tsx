@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, matchPath, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { PARENT_REVIEW_ROUTE } from '../ai/reviewLinks';
 import { api } from '../api/client';
 import type { TokenResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
@@ -32,6 +33,9 @@ function PersonalLoginForm() {
   const { login } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
+  const from = (loc.state as { from?: unknown } | null)?.from;
+  const returnPath = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !from.includes('\\') ? from : undefined;
+  const opensParentReview = returnPath && matchPath(PARENT_REVIEW_ROUTE, returnPath);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -60,8 +64,7 @@ function PersonalLoginForm() {
     try {
       const t = await api<TokenResponse>('POST', '/auth/login', { email: email.trim(), password });
       login(t);
-      const from = (loc.state as { from?: string } | null)?.from;
-      nav(from ?? (t.user.role === 'PARENT' ? '/p' : '/t'), { replace: true });
+      nav(returnPath ?? (t.user.role === 'PARENT' ? '/p' : '/t'), { replace: true });
     } catch (err) {
       setError(err);
     } finally {
@@ -71,6 +74,7 @@ function PersonalLoginForm() {
 
   return (
     <form onSubmit={submit} noValidate>
+      {opensParentReview && <p className="muted">받은 검토 결과를 보려면 아이의 보호자 계정으로 로그인해 주세요.</p>}
       <Field
         ref={emailRef}
         id="login-email"

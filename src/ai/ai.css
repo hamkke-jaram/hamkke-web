@@ -374,9 +374,32 @@ button.ai-moment[aria-pressed="true"] {
 .review-date, .review-status { margin: 10px 0; color: var(--ink-2); font-size: .875rem; }
 .review-status { color: var(--lavender-ink); font-weight: 700; }
 .review-result { padding: 15px; border-radius: var(--radius); background: var(--lavender); color: var(--lavender-ink); }
-.review-result h3:not(:first-child) { margin-top: 15px; }
+.review-result :is(h2, h3):not(:first-child) { margin-top: 15px; }
 .review-result a, .recommendation-evidence a { text-decoration: underline; text-underline-offset: 3px; color: inherit; }
 .review-result p, .evidence-item p { margin: 6px 0; line-height: 1.55; }
+.review-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+.review-progress li {
+  padding: 8px 4px 5px;
+  border-top: 3px solid var(--line);
+  text-align: center;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+.review-progress .review-step-done { border-top-color: var(--lavender-ink); }
+.review-progress [aria-current='step'] {
+  border-top-color: var(--lavender-ink);
+  font-weight: 700;
+  color: var(--lavender-ink);
+  background: var(--lavender);
+}
 .review-queue, .review-scenes { list-style: none; padding: 0; margin: 0; }
 .review-queue li + li, .review-scenes li + li { margin-top: 8px; }
 .review-queue a, .review-choice { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }

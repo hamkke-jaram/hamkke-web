@@ -19,7 +19,9 @@ export default function SubHead({
 }) {
   const nav = useNavigate();
   const loc = useLocation();
-  const inApp = loc.key !== 'default';
+  // A login redirect can replace the first entry and give it a new key without adding a back destination.
+  const index: unknown = typeof window === 'undefined' ? undefined : window.history.state?.idx;
+  const inApp = typeof index === 'number' ? index > 0 : loc.key !== 'default';
   return (
     <div className="sub-head">
       <button

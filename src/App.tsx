@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import Observe from './ai/Observe';
+import ParentReviewedObservation from './ai/ParentReviewedObservation';
+import { PARENT_REVIEW_ROUTE } from './ai/reviewLinks';
 import { TeacherReviewDetail, TeacherReviewInbox } from './ai/TeacherReview';
 import type { Role } from './api/types';
 import { AuthProvider, useAuth } from './auth/AuthContext';
@@ -64,7 +66,7 @@ const TeacherReviewDemo = import.meta.env.DEV && import.meta.env.VITE_TEACHER_RE
  * 로그인·가입은 화면 안에 로고가 있고, 나머지는 화면 자체의 '< 제목' 머리(SubHead)가 뒤로 가기를 맡는다.
  */
 const NO_TOPBAR =
-  /^\/(login|register|account|support(\/facilities)?|t\/link)\/?$|^\/p\/children(\/new)?\/?$|^\/p\/children\/\d+\/(ai|record|share|week|talk|coaching(\/\d+)?|stories(\/\d+)?)\/?$|^\/t\/children\/\d+\/(home-scenes|talk|coaching(\/[^/]+)?|story\/[^/]+|ai-reviews(\/\d+)?)\/?$/;
+  /^\/(login|register|account|support(\/facilities)?|t\/link)\/?$|^\/p\/children(\/new)?\/?$|^\/p\/children\/\d+\/(ai|ai-observations\/\d+|record|share|week|talk|coaching(\/\d+)?|stories(\/\d+)?)\/?$|^\/t\/children\/\d+\/(home-scenes|talk|coaching(\/[^/]+)?|story\/[^/]+|ai-reviews(\/\d+)?)\/?$/;
 const NO_BUDDY = /\/(record|observe|talk)$|^\/guide(?:\/iphone)?\/?$|^\/demo\/duo/;
 
 /**
@@ -214,6 +216,7 @@ function ServiceRoutes() {
         <Route path="/p/children/:childId/stories" element={<RequireRole role="PARENT"><ParentStoryList /></RequireRole>} />
         <Route path="/p/children/:childId/stories/:noteId" element={<RequireRole role="PARENT"><ParentStoryDetail /></RequireRole>} />
         <Route path="/p/children/:childId/ai" element={<RequireRole role="PARENT"><ParentAi /></RequireRole>} />
+        <Route path={PARENT_REVIEW_ROUTE} element={<RequireUser><ParentReviewedObservation /></RequireUser>} />
 
         <Route path="/t" element={<RequireRole role="TEACHER"><TeacherHome /></RequireRole>} />
         <Route path="/t/link" element={<RequireRole role="TEACHER"><InviteCode closable /></RequireRole>} />

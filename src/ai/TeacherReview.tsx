@@ -10,8 +10,9 @@ import SubHead from '../components/SubHead';
 import { usePagedList } from '../components/paging';
 import { formatDate, Loading, loadStateView, MoreButton } from '../components/ui';
 import { useSharedDetail } from '../pages/teacher/useSharedDetail';
-import { EvidenceItem, observationNeedsReview, ReviewedResult } from './ReviewResult';
+import { EvidenceItem, observationNeedsReview, ReviewedResult, ReviewProgress } from './ReviewResult';
 import { sourceUrl } from './EvidenceDetails';
+import ReviewShareLink from './ReviewShareLink';
 import { ReviewTextarea } from './ReviewTextarea';
 import { ReviewFollowUp, ReviewScene } from './TeacherReviewDisplay';
 import './ai.css';
@@ -90,9 +91,12 @@ function ReviewScreen({ childId, observationId, viewerId }: {
       <button type="button" className="btn secondary" onClick={detail.reload}>다시 확인하기</button>
     </div> : !review ? <Loading />
       : review.status === 'PUBLISHED' ? <>
+        <ReviewProgress published />
         {display && <ReviewScene observation={review.observation} display={display} />}
-        {review.observation.publishedGuidance
-          ? <ReviewedResult guidance={review.observation.publishedGuidance} /> : <p>보호자에게 전달한 기록이에요.</p>}
+        {review.observation.publishedGuidance ? <>
+          <ReviewedResult guidance={review.observation.publishedGuidance} />
+          <ReviewShareLink childId={childId} observationId={review.observation.id} />
+        </> : <p>보호자에게 전달한 기록이에요.</p>}
         <ReviewFollowUp childId={childId} display={display} />
       </>
       : <ReviewEditor childId={childId} observation={review.observation} display={display} path={path} reload={detail.reload} cache={cache} />}
@@ -235,6 +239,7 @@ function ReviewEditor({ childId, observation, display, path, reload, cache }: {
     <button type="button" className="btn secondary" onClick={reload}>검토 기록 다시 열기</button></div>;
 
   return <>
+    <ReviewProgress />
     <ReviewScene observation={observation} display={display} />
     <section aria-labelledby="review-heading"><h2 id="review-heading"><label htmlFor="review-summary">보호자에게 전할 관찰 내용</label></h2>
       <ReviewTextarea id="review-summary" data-demo="review-summary" rows={3} maxLength={REVIEW_TEXT_LIMIT}
