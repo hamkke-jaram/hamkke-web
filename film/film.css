@@ -1,0 +1,32 @@
+:root { color-scheme: light; font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #221c26; background: #fffdf9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #563971; text-underline-offset: .22em; }
+header { background: #fff; border-bottom: 1px solid #e8e1d7; }
+.top, main { max-width: 1040px; margin-inline: auto; padding-inline: clamp(18px, 5vw, 60px); }
+.top { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.brand, .tour { min-height: 44px; display: inline-flex; align-items: center; }
+.tour { gap: 7px; font-size: 14px; color: #33253e; font-weight: 700; text-decoration: none; }
+.tour:hover { text-decoration: underline; }
+main { padding-top: clamp(28px, 5vw, 56px); padding-bottom: max(48px, env(safe-area-inset-bottom)); }
+.intro { margin-bottom: clamp(20px, 3vw, 30px); }
+.kicker { margin: 0 0 11px; color: #654680; font-size: .86rem; font-weight: 750; letter-spacing: .015em; }
+.kicker span { margin-inline: 3px; }
+h1 { margin: 0; font-size: clamp(2rem, 4.7vw, 3.35rem); line-height: 1.21; letter-spacing: -.056em; word-break: keep-all; }
+.lead { max-width: 46em; margin: 14px 0 0; font-size: clamp(.98rem, 2vw, 1.08rem); line-height: 1.73; color: #5b515e; word-break: keep-all; }
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #16121b; border-radius: 14px; box-shadow: 0 1px 8px #38283e26; }
+.case-note { margin: 12px 1px 0; font-size: .88rem; line-height: 1.6; color: #655a65; }
+section { margin-top: clamp(24px, 4vw, 38px); }
+h2 { margin: 0 0 12px; font-size: 1.14rem; letter-spacing: -.025em; }
+.chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chapters button { min-height: 52px; padding: 11px 12px; background: #fff; border: 1px solid #dfd6e4; color: #34273d; border-radius: 10px; text-align: left; font: inherit; font-size: .92rem; font-weight: 650; line-height: 1.42; cursor: pointer; }
+.chapters button:hover { background: #f7f2fb; border-color: #795a91; }
+.chapters time { display: block; margin-bottom: 2px; color: #694981; font-variant-numeric: tabular-nums; font-size: .8rem; }
+:focus-visible { outline: 3px solid #734e8c; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .top { min-height: 56px; }
+  .chapters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .lead { word-break: normal; }
+  video { border-radius: 10px; }
+}
+@media (min-width: 750px) { h1 br { display: none; } }
