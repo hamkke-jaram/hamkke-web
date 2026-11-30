@@ -56,6 +56,7 @@ import DuoDemo, { DuoEnter } from './demo/DuoDemo';
 
 /** 약관 다시 동의를 받는 동안에도 열 수 있는 화면(바뀐 내용 읽기, 도움받기, 내 데이터 내려받기·탈퇴). */
 const OPEN_DURING_RECONSENT = ['/terms', '/privacy', '/support', '/support/facilities', '/account'];
+const PortfolioExperience = lazy(() => import('./pages/PortfolioExperience'));
 const TeacherReviewDemo = import.meta.env.DEV && import.meta.env.VITE_TEACHER_REVIEW_DEMO === true
   ? lazy(() => import('./demo/teacher-review/TeacherReviewDemo'))
   : null;
@@ -179,6 +180,11 @@ function ServiceRoutes() {
       {/* 이미 인쇄된 /signup QR과 /try QR은 같은 로그인 화면을 연다. */}
       <Route path="/signup" element={<Navigate to="/login?demo=1" replace />} />
       <Route path="/try/*" element={<Navigate to="/login?demo=1" replace />} />
+      <Route path="/experience" element={
+        <ScreenErrorBoundary resetKey="experience">
+          <Suspense fallback={<Loading />}><PortfolioExperience /></Suspense>
+        </ScreenErrorBoundary>
+      } />
       {/* 보호자·선생님 함께 보기(시연 영상용): 두 휴대폰을 나란히 두므로 앱 화면 폭(560px) 밖에 둔다. */}
       {DEMO_ENABLED && <Route path="/demo/duo" element={<DuoDemo />} />}
       {TeacherReviewDemo && (

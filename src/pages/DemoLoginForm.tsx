@@ -90,6 +90,7 @@ export default function DemoLoginForm({ switchRole }: { switchRole: boolean }) {
         </button>
         {progress && <p className="status-line" role="status">{progress}</p>}
       </form>
+      <Link to="/experience" className="btn block secondary">로그인 없이 영상 관찰 사례 체험하기</Link>
       {!user && <p className="status-line link-row">
         <Link to="/login" className="link-btn">내 계정으로 로그인</Link>{' · '}
         <Link to="/register" className="link-btn">가입하기</Link>

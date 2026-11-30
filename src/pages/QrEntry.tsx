@@ -17,7 +17,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 
 export function entryUrlFrom(origin: string, publicUrl?: string): string {
   const base = (publicUrl?.trim() || origin).replace(/\/+$/, '');
-  return base + '/try';
+  return base + '/experience';
 }
 
 type Target = { url: string; viaLan: boolean } | { url: null; reason: 'local-only' };
@@ -76,7 +76,7 @@ export default function QrEntry() {
         </div>
         <Mascot name="friend" size={88} />
       </div>
-      <p className="lead">휴대폰 카메라로 QR 코드를 찍고 보호자나 선생님으로 로그인해 보세요. 각자의 홈에서 콩이의 기록과 코칭, 대화를 체험할 수 있어요.</p>
+      <p className="lead">휴대폰 카메라로 QR을 찍어 관찰 장면을 고르고, 선생님이 되어 조치를 수정해 보세요. 체험에서 실제 서비스로도 들어갈 수 있어요.</p>
 
       {!target ? (
         <Loading />
@@ -113,7 +113,7 @@ export default function QrEntry() {
         </section>
       )}
 
-      <Link to="/try" className="btn block ghost">
+      <Link to="/experience" className="btn block ghost">
         이 기기에서 데모 열기
       </Link>
     </div>

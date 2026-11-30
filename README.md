@@ -12,7 +12,7 @@ npm install
 npm run dev     # http://localhost:5173 (/api → http://localhost:8080, /ai/ → http://localhost:8090 프록시, 처음 분석할 때 분석 도구 약 17MB 내려받음)
 ```
 
-`npm run dev:lan`을 실행하면 같은 와이파이에서 휴대폰으로 열 수 있는 주소(`/try`)와 QR 코드가 터미널에 나온다. 앱의 `/qr`에서도 코드를 표시하거나 저장할 수 있다. `VITE_PUBLIC_URL`을 설정해 빌드하면 그 공개 주소로 QR을 만든다. HTTP 개발 주소에서는 영상 파일을 골라 기록할 수 있으며 실시간 카메라는 HTTPS에서 사용할 수 있다.
+`npm run dev:lan`을 실행하면 같은 와이파이에서 휴대폰으로 열 수 있는 주소(`/experience`)와 QR 코드가 터미널에 나온다. 앱의 `/qr`에서도 코드를 표시하거나 저장할 수 있다. 체험에서는 예시 장면을 비교하고 교사의 의견을 편집한 뒤 보호자 결과를 열어본다. 실제 서비스 로그인은 체험에서 새 탭으로 연다. `VITE_PUBLIC_URL`을 설정해 빌드하면 그 공개 주소로 QR을 만든다. HTTP 개발 주소에서는 영상 파일을 골라 기록할 수 있으며 실시간 카메라는 HTTPS에서 사용할 수 있다.
 
 백엔드는 hamkke-api에서 `./gradlew bootRun`, AI 서버는 hamkke-ai의 `server/`(8090). AI 서버가 없어도 나머지 기능은 그대로 동작한다.
 실시간 카메라(`getUserMedia`)는 HTTPS 또는 localhost에서만 동작한다. 영상 파일을 골라 기록하는 화면은 http에서도 되도록, 보안 연결에서만 있는 `crypto.randomUUID()` 대신 `src/api/uuid.ts`의 `newUuid()`를 쓴다.

@@ -19,6 +19,7 @@ export default function DemoSessionTools() {
           {parent ? '선생님으로 로그인' : '보호자로 로그인'}
         </Link>
       </div>
+      {!account && <Link to="/experience" className="qr-session-film">영상 관찰부터 보호자 전달까지 체험하기</Link>}
       {!account && (
         <Link to="/guide/iphone" className="qr-session-film" data-demo="qr-iphone-film">
           <span aria-hidden="true">▶</span> 아이폰 시연 영상 보기
