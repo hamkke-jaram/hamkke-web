@@ -24,6 +24,7 @@ import Login from './pages/Login';
 import NotFound, { ScreenErrorBoundary } from './pages/NotFound';
 import Privacy from './pages/Privacy';
 import QrEntry from './pages/QrEntry';
+import ServerSettings from './pages/ServerSettings';
 import Reconsent from './pages/Reconsent';
 import Signup from './pages/Signup';
 import Support from './pages/Support';
@@ -199,6 +200,8 @@ function ServiceRoutes() {
         <Route path="/guide" element={<ServiceFilm />} />
         <Route path="/guide/iphone" element={<RequireUser><ServiceFilm key="iphone" film="iphone" /></RequireUser>} />
         <Route path="/qr" element={<QrEntry />} />
+        {/* 안드로이드 앱 전용(개발·시연 빌드): 서버 주소. 웹에서는 안내만 보인다. */}
+        <Route path="/app/server" element={<ServerSettings />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         {DEMO_ENABLED && <Route path="/demo" element={<DemoStart />} />}

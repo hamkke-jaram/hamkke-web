@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext';
 import Mascot from '../components/Mascot';
 import { Loading } from '../components/ui';
 import { DEMO_ENABLED } from '../demo/DemoContext';
+import { inNativeApp, serverSwitchEnabled } from '../api/origin';
 
 /**
  * 첫 화면(실제 서비스의 입구): 시작하기(가입)·로그인. 로그인되어 있으면 홈으로 간다.
@@ -47,9 +48,18 @@ export default function Landing() {
           로그인
         </Link>
         <Link to="/guide" className="btn block ghost">서비스 시연 영상 보기</Link>
-        <Link to="/qr" className="btn block ghost" data-demo="landing-qr">
-          휴대폰으로 데모 열기 (QR)
-        </Link>
+        {/* 앱 안에서는 QR이 이 휴대폰 주소(localhost)를 가리켜 쓸모가 없다. 대신 서버 주소를 고를 수 있게 한다. */}
+        {inNativeApp() ? (
+          serverSwitchEnabled() && (
+            <Link to="/app/server" className="btn block ghost" data-demo="landing-server">
+              서버 주소 바꾸기 (앱)
+            </Link>
+          )
+        ) : (
+          <Link to="/qr" className="btn block ghost" data-demo="landing-qr">
+            휴대폰으로 데모 열기 (QR)
+          </Link>
+        )}
         {DEMO_ENABLED && (
           <Link to="/demo" className="btn block ghost">
             전체 흐름 보기 (시연용)

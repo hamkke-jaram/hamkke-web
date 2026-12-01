@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BackLink } from '../components/feedback';
 import './serviceFilm.css';
+import { inNativeApp } from '../api/origin';
 
 const bundledIphoneFilm = {
   asset: 'sinabro-iphone-observation-team-v1',
@@ -49,7 +50,8 @@ export default function ServiceFilm({ film = 'service' }: { film?: keyof typeof 
   const [current, setCurrent] = useState(0);
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(false);
-  const [usingBundledFilm, setUsingBundledFilm] = useState(false);
+  // 안드로이드 앱(APK)에는 서버(EC2)에만 있는 아이폰 영상이 없어, 실패를 기다리지 않고 처음부터 함께 넣은 영상을 쓴다.
+  const [usingBundledFilm, setUsingBundledFilm] = useState(film === 'iphone' && inNativeApp());
   const { title } = films[film];
   const { asset, chapters } = usingBundledFilm ? bundledIphoneFilm : films[film];
   const base = import.meta.env.BASE_URL + 'media/' + asset;

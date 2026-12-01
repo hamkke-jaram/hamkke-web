@@ -14,6 +14,8 @@ import { ErrorText, Loading, formatDate, useLoad } from '../components/ui';
 import SubHead from '../components/SubHead';
 import { ThemeSettings, useThemePref } from '../theme';
 import './extra.css';
+import { saveTextFile, savedMessage } from '../nativeFiles';
+import { serverSwitchEnabled } from '../api/origin';
 
 const CONSENT_LABEL: Record<string, string> = {
   TERMS_OF_SERVICE: '서비스 이용약관',
@@ -31,21 +33,6 @@ const EXPORT_FILE_NAME = 'hamkke-jaram-export.json';
 /** 가입과 같은 규칙(ACC-01): 8~64자, 영문과 숫자를 함께. */
 function isGoodPassword(v: string) {
   return v.length >= 8 && v.length <= 64 && /[A-Za-z]/.test(v) && /[0-9]/.test(v);
-}
-
-/** JSON을 파일로 내려받게 한다(이 기기에만 저장된다). */
-function saveJson(data: unknown, fileName: string) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  // 내려받기가 시작된 뒤에 주소를 거둔다.
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export default function Account() {
@@ -183,8 +170,9 @@ export default function Account() {
     setExportError(null);
     try {
       const data = await api<unknown>('GET', '/me/export');
-      saveJson(data, EXPORT_FILE_NAME);
-      toast('내 데이터 파일을 내려받았어요.');
+      // 브라우저는 내려받기, 안드로이드 앱은 휴대폰 '다운로드' 폴더에 저장(src/nativeFiles.ts). 이 기기에만 저장된다.
+      const saved = await saveTextFile(JSON.stringify(data, null, 2), EXPORT_FILE_NAME);
+      toast(savedMessage(saved, EXPORT_FILE_NAME));
     } catch (err) {
       setExportError(err);
     } finally {
@@ -409,6 +397,16 @@ export default function Account() {
             <ThemeSettings />
           </div>
         </details>
+        {/* 안드로이드 앱(개발·시연 빌드)에서만: USB 없이 쓸 때 서버 주소를 고른다. */}
+        {serverSwitchEnabled() && (
+          <Link to="/app/server" className="menu-row" data-demo="account-row-server">
+            <Icon name="screen" />
+            <span className="menu-text">서버 주소 (앱)</span>
+            <span className="menu-chev" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        )}
       </div>
 
       <h2 className="menu-title">이용 안내</h2>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { installServerOrigins, normalizeOrigin, rewriteUrl, withServerOrigins } from './origin';
+import { currentServerOrigins, installServerOrigins, normalizeOrigin, parseServerInput, rewriteUrl, saveServerOverride, SERVER_OVERRIDE_KEY, serverSwitchEnabled, withServerOrigins } from './origin';
 
 const API = 'http://localhost:8080';
 const AI = 'http://localhost:8090';
@@ -77,6 +77,69 @@ describe('서버 주소(앱 빌드용)', () => {
       expect(win.fetch).toBe(original);
       installServerOrigins({ VITE_API_ORIGIN: API });
       expect(win.fetch).not.toBe(original);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('앱 안 서버 주소(안드로이드)', () => {
+  const env = { VITE_API_ORIGIN: API, VITE_AI_ORIGIN: AI, VITE_SERVER_SWITCH: 'true' };
+  function stubApp(native: boolean, saved: string | null) {
+    const store = new Map<string, string>(saved ? [[SERVER_OVERRIDE_KEY, saved]] : []);
+    vi.stubGlobal('window', { Capacitor: native ? { isNativePlatform: () => true } : undefined, fetch: vi.fn() });
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    });
+    return store;
+  }
+
+  it('사람이 친 주소를 출처로 다듬는다(http 붙이기, 경로 떼기, 이상한 값 거절)', () => {
+    expect(parseServerInput('192.168.0.10:5173')).toBe('http://192.168.0.10:5173');
+    expect(parseServerInput(' https://service.example.com/login?x=1 ')).toBe('https://service.example.com');
+    expect(parseServerInput('http://user:pw@evil.example')).toBe('');
+    expect(parseServerInput('')).toBe('');
+    expect(parseServerInput('javascript:alert(1)')).toBe('');
+    expect(parseServerInput('ftp://x.example')).toBe('');
+    expect(parseServerInput('localhost:5173')).toBe('http://localhost:5173');
+  });
+
+  it('앱에서 주소를 정했으면 /api·/ai를 모두 그 주소로 보낸다', () => {
+    stubApp(true, 'http://192.168.0.10:5173');
+    try {
+      expect(serverSwitchEnabled(env)).toBe(true);
+      expect(currentServerOrigins(env)).toEqual({ api: 'http://192.168.0.10:5173', ai: 'http://192.168.0.10:5173', overridden: true });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('정한 주소가 없거나 기능이 꺼진 빌드면 빌드 때 주소를 쓴다', () => {
+    stubApp(true, null);
+    try {
+      expect(currentServerOrigins(env)).toEqual({ api: API, ai: AI, overridden: false });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    stubApp(true, 'http://192.168.0.10:5173');
+    try {
+      expect(currentServerOrigins({ ...env, VITE_SERVER_SWITCH: 'false' })).toEqual({ api: API, ai: AI, overridden: false });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('웹(앱이 아님)에서는 저장된 값이 있어도 쓰지 않고 fetch도 건드리지 않는다', () => {
+    const store = stubApp(false, 'http://evil.example');
+    try {
+      expect(serverSwitchEnabled(env)).toBe(false);
+      const original = (window as unknown as { fetch: unknown }).fetch;
+      installServerOrigins({ VITE_SERVER_SWITCH: 'true' });
+      expect((window as unknown as { fetch: unknown }).fetch).toBe(original);
+      saveServerOverride(null);
+      expect(store.size).toBe(0);
     } finally {
       vi.unstubAllGlobals();
     }

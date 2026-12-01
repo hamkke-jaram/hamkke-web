@@ -13,7 +13,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests",
     "check:expressions": "node scripts/check-expressions.mjs",
-    "android:build": "npm run prepare-models && tsc -b && vite build --mode android && cap sync android",
+    "android:build": "npm run prepare-models && tsc -b && vite build --mode android && node scripts/android.mjs prune-media && cap sync android",
     "android:apk": "node scripts/android.mjs apk",
     "android:install": "node scripts/android.mjs install"
   },

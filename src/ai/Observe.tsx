@@ -13,6 +13,7 @@ import { healthNotice, useAiHealth, type AiHealth } from './health';
 import { formatClock } from './labels';
 import { useObservationRun } from './useObservationRun';
 import './ai.css';
+import { inNativeApp } from '../api/origin';
 
 /**
  * 실시간 카메라로 관찰 기록하기 (/p/children/:childId/observe, /t/children/:childId/observe).
@@ -58,6 +59,16 @@ const PROBLEM_TEXT: Record<CameraProblem, string> = {
   busy: '카메라를 켜지 못했어요. 다른 앱이나 탭이 카메라를 쓰고 있다면 닫고 다시 눌러 주세요.',
   unknown: '카메라를 켜지 못했어요. 잠시 후 다시 눌러 주세요.',
 };
+
+/** 안드로이드 앱에는 주소창·사이트 설정이 없으므로 휴대폰 설정에서 허용하도록 안내한다. */
+const APP_PROBLEM_TEXT: Partial<Record<CameraProblem, string>> = {
+  denied: '카메라 사용이 허용되지 않았어요. 휴대폰 설정 → 애플리케이션 → 함께자람 → 권한에서 카메라를 허용한 뒤 다시 눌러 주세요.',
+  unsupported: '이 앱에서는 카메라를 켤 수 없어요. 대신 영상을 찍어서 기록해 주세요.',
+};
+
+function problemText(problem: CameraProblem): string {
+  return (inNativeApp() && APP_PROBLEM_TEXT[problem]) || PROBLEM_TEXT[problem];
+}
 
 function problemOf(e: unknown): CameraProblem {
   const name = e instanceof Error ? e.name : '';
@@ -590,7 +601,7 @@ function ChildObserve({ id }: { id: number }) {
 
           {problem && (
             <div className="notice" role="status" style={{ marginBottom: 12 }}>
-              <p style={{ margin: 0 }}>{PROBLEM_TEXT[problem]}</p>
+              <p style={{ margin: 0 }}>{problemText(problem)}</p>
               {!isTeacher && (problem === 'insecure' || problem === 'unsupported' || problem === 'none') && (
                 <p style={{ margin: '8px 0 0' }}>
                   대신 <Link to={`${home}/record`}>영상을 찍어서 기록하기</Link>로도 AI 관찰 기록을 만들 수 있어요.

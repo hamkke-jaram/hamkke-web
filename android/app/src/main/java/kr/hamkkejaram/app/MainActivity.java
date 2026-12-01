@@ -2,16 +2,35 @@ package kr.hamkkejaram.app;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // 앱 안 플러그인은 super.onCreate 전에 등록해야 웹에서 부를 수 있다.
+        registerPlugin(FileSavePlugin.class);
         super.onCreate(savedInstanceState);
+
+        // 화면(WebView)을 그리는 프로세스가 메모리 부족 등으로 죽으면, 처리하지 않을 때 안드로이드가 앱 전체를 닫는다.
+        // (크롬은 그 탭만 '앗, 이런'이 되지만 앱은 아무 안내 없이 꺼진다.) 화면만 다시 만들어 앱을 이어 간다.
+        if (getBridge() != null) {
+            getBridge()
+                .addWebViewListener(
+                    new WebViewListener() {
+                        @Override
+                        public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
+                            recreate();
+                            return true;
+                        }
+                    }
+                );
+        }
 
         // 뒤로 가기 버튼(또는 뒤로 가기 손짓): 앱 안에서 앞 화면으로 돌아간다.
         // 첫 화면(소개, 보호자 홈, 선생님 홈)이거나 더 돌아갈 화면이 없으면 앱을 닫는다.

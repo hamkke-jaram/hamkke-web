@@ -83,13 +83,22 @@ export default function QrEntry() {
       ) : target.url === null ? (
         <section className="card">
           <h2>지금은 이 컴퓨터에서만 열려 있어요</h2>
-          <p className="muted" style={{ marginTop: 0 }}>
-            휴대폰에서 열려면 개발 서버를 와이파이에 열어 두고 다시 띄워 주세요. 터미널에 QR 코드도 함께 나와요.
-          </p>
-          <pre className="qr-cmd">npm run dev:lan</pre>
-          <p className="muted" style={{ marginBottom: 0 }}>
-            배포한 주소가 있으면 <code>VITE_PUBLIC_URL</code>에 그 주소를 넣어 빌드하면 그 주소로 QR을 만들어요.
-          </p>
+          {import.meta.env.DEV ? (
+            <>
+              <p className="muted" style={{ marginTop: 0 }}>
+                휴대폰에서 열려면 개발 서버를 와이파이에 열어 두고 다시 띄워 주세요. 터미널에 QR 코드도 함께 나와요.
+              </p>
+              <pre className="qr-cmd">npm run dev:lan</pre>
+              <p className="muted" style={{ marginBottom: 0 }}>
+                배포한 주소가 있으면 <code>VITE_PUBLIC_URL</code>에 그 주소를 넣어 빌드하면 그 주소로 QR을 만들어요.
+              </p>
+            </>
+          ) : (
+            // 앱·배포 빌드에서는 개발 명령 대신 쓸 수 있는 길을 알린다.
+            <p className="muted" style={{ margin: 0 }}>
+              이 화면에서는 휴대폰용 QR을 만들 수 없어요. 아래 '이 기기에서 데모 열기'로 바로 체험해 보세요.
+            </p>
+          )}
         </section>
       ) : (
         <section className="card qr-card">

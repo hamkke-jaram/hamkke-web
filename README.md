@@ -49,13 +49,18 @@ open ios/HamkkeJaram.xcodeproj                   # Xcode에서 HamkkeJaram 스�
 필요한 것: JDK 21(`JAVA_HOME`), Android SDK(`ANDROID_HOME`, 윈도우는 기본 위치를 스스로 찾음), API 8080·AI 서버 8090.
 
 ```bash
-npm run android:build                  # 웹 빌드(--mode android) + 앱에 복사(cap sync)
-npm run android:apk                    # 디버그 APK → android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:build                  # 웹 빌드(--mode android) + 쓰지 않는 미디어 빼기 + 앱에 복사(cap sync)
+npm run android:apk                    # 디버그 APK(약 42MB) → android/app/build/outputs/apk/debug/app-debug.apk
 npm run android:install -- emulator-5556   # adb reverse 8080·8090 + 설치 + 앱 열기(기기가 하나면 이름 생략)
 ```
 
 - 앱 화면은 기기 안 파일(`https://localhost`)에서 열려 프록시가 없다. 앱 빌드만 `.env.android`의 `VITE_API_ORIGIN`·`VITE_AI_ORIGIN`(기본 `http://localhost:8080`·`8090`)으로 `/api`·`/ai` 요청을 보낸다(`src/api/origin.ts`). 웹 빌드에서는 비어 있어 아무 일도 하지 않는다. 다른 주소는 `.env.android.local`에.
-- 요청은 Capacitor가 네이티브로 보낸다(`CapacitorHttp`). 그래서 서버에 CORS 설정이 없어도 된다. 평문 http는 디버그 빌드에서 localhost·127.0.0.1·10.0.2.2에만 허용한다(`android/app/src/debug/`).
+- 요청은 Capacitor가 네이티브로 보낸다(`CapacitorHttp`). 그래서 서버에 CORS 설정이 없어도 된다. 평문 http는 **디버그 빌드에서만** 허용한다(`android/app/src/debug/`, 릴리스는 https만).
+- **USB 없이 실제 폰에서 쓰기**: PC에서 `npm run dev:lan`(와이파이 주소가 터미널과 `/qr`에 나온다)을 켜고, 앱의 처음 화면 '서버 주소 바꾸기 (앱)' 또는 설정 → '서버 주소 (앱)'에 `PC주소:5173`을 넣는다. '연결 확인'으로 API·AI 서버를 확인한 뒤 저장하면 `/api`·`/ai`를 그 주소로 보낸다(`src/pages/ServerSettings.tsx`). 배포한 https 주소도 같은 곳에 넣는다. 이 설정은 `.env.android`의 `VITE_SERVER_SWITCH=true`일 때만 보인다(정식 배포 빌드는 끄고 배포 주소로 빌드). 학교·회사 와이파이가 기기끼리 연결을 막으면 휴대폰 핫스팟에 PC와 폰을 함께 연결한다.
+- '내 데이터 내려받기'는 앱에서 휴대폰 '다운로드' 폴더에 저장한다(안드로이드 10 이상, 그 아래는 공유 창). WebView가 웹의 blob 내려받기를 처리하지 못해 앱 안 플러그인을 쓴다(`FileSavePlugin.java`, `src/nativeFiles.ts`).
+- 화면을 그리는 프로세스가 메모리 부족 등으로 죽으면 앱 전체가 닫히지 않고 화면만 다시 연다(`MainActivity`).
+- 앱 빌드에는 `public/media`의 안내 영상 중 화면이 쓰는 것만 담는다(`scripts/android.mjs prune-media`). APK는 매번 새로 만든다(이전 APK를 고쳐 쓰면 뺀 파일 자리가 남아 크기가 줄지 않는다).
+- 시연 모드(`/demo`, 기능별 보기)는 앱 빌드에 없다(iOS 앱은 개발 서버를 띄워 있다). 체험 계정 로그인(`/login?demo=1`)과 `/experience`는 앱에도 있다.
 - 분석 모델(`public/mediapipe`)은 APK 안에 들어가 인터넷 없이 뜬다. 뒤로 가기 버튼은 앱 안 뒤로 가기, 첫 화면에서는 앱을 닫는다.
 - Android Studio로 열려면 `npx cap open android`.
 
@@ -161,3 +166,18 @@ node scripts/check-expressions.mjs   # 금지 표현 검수
 `Dockerfile`(nginx, CSP·HSTS·본문 64KB 제한 포함)은 hamkke-api의 `deploy/docker-compose.yml`에서 함께 빌드된다.
 nginx는 `/ai/`를 AI 서버(`AI_UPSTREAM`, 기본 `ai:8090`)로 넘긴다. 이 경로만 본문 2MB·읽기 제한 200초이고, 사진이 디스크에 닿지 않게 임시 파일을 쓰지 않는다. `/api/`와 나머지는 64KB 그대로다. AI 서버 주소는 요청할 때 Docker 내장 DNS(127.0.0.11)로 찾으므로 `ai` 서비스가 없어도 nginx는 뜬다(이 경로만 502).
 배포 절차는 hamkke-api의 `docs/deploy.md`를 본다. nginx가 맨 앞단이라는 전제로 `X-Forwarded-For`를 실제 접속 주소(`$remote_addr`)로 덮어쓴다. nginx 앞에 다른 프록시를 두면 이 설정을 함께 손봐야 한다. 분석 모델(`public/mediapipe`)은 이미지 빌드 중 다시 받으므로 `.dockerignore`에서 뺀다.
+
+## GitHub·GitLab 함께 올리기
+
+이 저장소는 GitHub(공개)와 GitLab(비공개) 두 곳에 같은 내용으로 둔다.
+
+```bash
+node scripts/sync-remotes.mjs --setup   # 처음 한 번: `git push origin <브랜치>` 한 번으로 두 곳에 올라가게
+node scripts/sync-remotes.mjs           # 두 곳이 같은지 비교(아무것도 올리지 않음)
+node scripts/sync-remotes.mjs --push    # 뒤처진 쪽을 앞선 쪽으로 빨리 감기해 올림
+```
+
+- GitLab 웹에서 MR을 합치거나 한쪽에만 push하면 두 곳이 어긋난다. 그때 `--push`로 맞춘다.
+- 덮어쓰기·지우기는 하지 않는다. 두 쪽이 갈라졌으면 멈추고 알리니, 받아서 직접 합친 뒤 `git push origin main`.
+- 기본으로 `main`과, `main`에 든 커밋을 가리키는 태그만 맞춘다. GitLab에만 있는 작업 브랜치는 공개 GitHub로 옮기지 않으며, 옮기려면 `--branch <이름>`.
+- 도구 점검: `node scripts/sync-remotes.selftest.mjs`(임시 저장소로 시험, 실제 원격은 건드리지 않음).

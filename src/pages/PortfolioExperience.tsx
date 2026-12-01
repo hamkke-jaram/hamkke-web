@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import BrandMark from '../components/BrandMark';
 import { Icon } from '../components/icons';
 import './portfolioExperience.css';
+import { inNativeApp } from '../api/origin';
+
+/** 웹은 새 탭으로 연다. 안드로이드 앱 WebView는 새 창이 없어 같은 화면을 덮으므로(체험 진행 내용이 사라짐) 앱에서는 그냥 옮겨 간다. */
+const newTab = inNativeApp() ? {} : ({ target: '_blank', rel: 'noopener noreferrer' } as const);
 
 const steps = ['장면 관찰', '선생님 검토', '알림장 공유', '보호자 결과'];
 const moments = [
@@ -161,7 +165,7 @@ function FamilyPanel({ published, reset }: { published: Publication; reset: () =
           <button type="submit" className="xp-secondary" disabled={!reply.trim()}>체험 답장 보내기</button>
         </form>}
     </details>
-    <Link to="/login?demo=1" target="_blank" rel="noopener noreferrer" className="xp-primary">실제 서비스에서 역할 골라 로그인 ↗</Link>
+    <Link to="/login?demo=1" {...newTab} className="xp-primary">실제 서비스에서 역할 골라 로그인 ↗</Link>
     <button type="button" className="xp-reset" onClick={reset}>처음부터 다시 체험</button>
   </>;
 }
@@ -197,7 +201,7 @@ export default function PortfolioExperience() {
   }
   return <div className="xp">
     <header className="xp-bar"><div><Link to="/" aria-label="시나브로 홈"><BrandMark width={100} /></Link>
-      <Link className="xp-real" to="/login?demo=1" target="_blank" rel="noopener noreferrer">실제 서비스 열기 ↗</Link></div></header>
+      <Link className="xp-real" to="/login?demo=1" {...newTab}>실제 서비스 열기 ↗</Link></div></header>
     <main className="xp-body">
       <div className="xp-intro"><div className="xp-intro-copy"><p className="xp-kicker">시나브로 서비스 체험</p>
         <h1>한 장면을 함께 보는 방법</h1>
@@ -218,9 +222,9 @@ export default function PortfolioExperience() {
         </section>
       </div>
       <aside className="xp-more" aria-label="실제 서비스 사용">
-        <div><h2>실제 시나브로 사용하기</h2><p>체험 계정으로 기록·코칭·대화를 사용하거나 내 계정으로 로그인할 수 있어요. 새 탭에서 열려요.</p></div>
-        <div className="xp-more-links"><Link to="/login?demo=1" target="_blank" rel="noopener noreferrer">역할 골라 체험 로그인 ↗</Link>
-          <Link to="/login" target="_blank" rel="noopener noreferrer">내 계정으로 로그인 ↗</Link></div>
+        <div><h2>실제 시나브로 사용하기</h2><p>체험 계정으로 기록·코칭·대화를 사용하거나 내 계정으로 로그인할 수 있어요. {inNativeApp() ? '' : '새 탭에서 열려요.'}</p></div>
+        <div className="xp-more-links"><Link to="/login?demo=1" {...newTab}>역할 골라 체험 로그인 ↗</Link>
+          <Link to="/login" {...newTab}>내 계정으로 로그인 ↗</Link></div>
       </aside>
     </main>
   </div>;
