@@ -1,4 +1,4 @@
-import { currentSession } from '../api/client';
+import { currentSession, setSession } from '../api/client';
 import type { Policies, Role, TeacherRecommendation, TokenResponse, User } from '../api/types';
 import type { ObservationExampleId } from '../demo/observationExamples';
 import { createDemo, demoRequest, newDemoPair, SeedError, type DemoPair } from '../demo/seed';
@@ -156,14 +156,39 @@ export function deleteCurrentDemoWorkspace(user: Identity): Promise<void> {
   });
 }
 
+/** Saves the credentials before signup (a lost response still leaves a recovery record), then seeds the pair. */
+async function createWorkspace(policies: Policies, onProgress?: (label: string) => void): Promise<Workspace> {
+  const { termsVersion, privacyVersion, guardianVersion } = policies;
+  const workspace: Workspace = { pair: newDemoPair(), versions: { termsVersion, privacyVersion, guardianVersion } };
+  save(workspace);
+  const data = await createDemo(policies, label => onProgress?.(label), workspace.pair);
+  workspace.ids = { PARENT: data.parent.userId, TEACHER: data.teacher.userId, child: data.childId };
+  save(workspace);
+  return workspace;
+}
+
+/** 서버 주소를 바꿀 때 부른다. 이 기기의 체험 계정은 이전 서버의 것이라 새 서버로 보내지 않는다. */
+export function forgetDemoLogin() {
+  save(null);
+}
+
 /** Called only on explicit demo login. Seed calls use the generated accounts' own bearer tokens. */
 export function prepareDemoLogin(role: Role, policies: Policies, onProgress?: (label: string) => void) {
   return exclusive(async () => {
     let workspace = read();
     const session = currentSession();
+    let staleSessionCleared = false;
     if (session) {
-      const me = await demoRequest<User>(session.accessToken, 'GET', '/me');
-      if (!matches(me, workspace)) throw new Error('내 계정으로 로그인 중이에요. 로그아웃한 뒤 체험해 주세요.');
+      let me: User | null = null;
+      try {
+        me = await demoRequest<User>(session.accessToken, 'GET', '/me');
+      } catch (error) {
+        // 서버에서 이 세션의 계정이 사라졌으면(서버 데이터 초기화 등) 그 세션은 버리고 세션 없이 이어 간다.
+        if (!(error instanceof SeedError && error.status === 401)) throw error;
+        setSession(null);
+        staleSessionCleared = true;
+      }
+      if (me && !matches(me, workspace)) throw new Error('내 계정으로 로그인 중이에요. 로그아웃한 뒤 체험해 주세요.');
     }
     // The credentials were saved *before* signup, so a lost response or tab closure cannot leave
     // a partially seeded pair that has no recovery record.
@@ -172,21 +197,26 @@ export function prepareDemoLogin(role: Role, policies: Policies, onProgress?: (l
       await removePair(workspace, ['TEACHER', 'PARENT']);
       workspace = null;
     }
-    if (!workspace) {
-      const { termsVersion, privacyVersion, guardianVersion } = policies;
-      workspace = { pair: newDemoPair(), versions: { termsVersion, privacyVersion, guardianVersion } };
-      save(workspace);
-      const data = await createDemo(policies, label => onProgress?.(label), workspace.pair);
-      workspace.ids = { PARENT: data.parent.userId, TEACHER: data.teacher.userId, child: data.childId };
-      save(workspace);
-    }
+    if (!workspace) workspace = await createWorkspace(policies, onProgress);
     onProgress?.('체험 계정으로 로그인하고 있어요.');
-    const tokens = await login(workspace, role);
+    let tokens: TokenResponse;
+    try {
+      tokens = await login(workspace, role);
+    } catch (error) {
+      // 서버에 이 기기의 체험 계정이 없으면(서버 데이터 초기화, 다른 곳에서 삭제) 같은 계정으로는 영영 들어갈 수 없다.
+      // 남은 쪽 계정을 정리하고 새로 만든다. 그 밖의 오류(연결 끊김 등)는 그대로 알린다.
+      if (!(error instanceof SeedError && error.status === 401) || !workspace.ids) throw error;
+      onProgress?.('이전 체험 계정을 찾지 못해 새로 준비하고 있어요.');
+      await removePair(workspace, ['TEACHER', 'PARENT']);
+      workspace = await createWorkspace(policies, onProgress);
+      onProgress?.('체험 계정으로 로그인하고 있어요.');
+      tokens = await login(workspace, role);
+    }
     // This remembers the demo-entry notice only. Reconsent still uses the server's /me response.
     if (!hasDemoConsent(policies)) {
       const { termsVersion, privacyVersion, guardianVersion } = policies;
       save({ ...workspace, versions: { termsVersion, privacyVersion, guardianVersion } });
     }
-    return { tokens, childId: workspace.ids!.child };
+    return { tokens, childId: workspace.ids!.child, staleSessionCleared };
   });
 }

@@ -34,7 +34,9 @@ function PersonalLoginForm() {
   const nav = useNavigate();
   const loc = useLocation();
   const from = (loc.state as { from?: unknown } | null)?.from;
-  const returnPath = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !from.includes('\\') ? from : undefined;
+  // 이 앱 안의 경로만 받는다: '//다른곳'·역슬래시·탭·줄바꿈 같은 제어 문자(브라우저가 지워 '//'가 될 수 있음)는 거른다.
+  // eslint-disable-next-line no-control-regex
+  const returnPath = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !/[\\\u0000-\u001f\u007f]/.test(from) ? from : undefined;
   const opensParentReview = returnPath && matchPath(PARENT_REVIEW_ROUTE, returnPath);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -113,7 +115,7 @@ function PersonalLoginForm() {
       </button>
       <p className="status-line link-row" style={{ marginTop: 14 }}>
         처음이신가요?{' '}
-        <Link to="/register" className="link-btn">
+        <Link to="/register" state={returnPath ? { from: returnPath } : undefined} className="link-btn">
           가입하기
         </Link>
       </p>

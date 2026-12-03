@@ -25,7 +25,8 @@ export default function DemoLoginForm({ switchRole }: { switchRole: boolean }) {
   const role = chosen ?? (switchRole && user?.role === 'PARENT' ? 'TEACHER' : 'PARENT');
   const needsConsent = policies ? !hasDemoConsent(policies) : true;
   if (loading) return <Loading />;
-  if (user && (!switchRole || !isCurrentDemoUser(user))) {
+  // 역할을 바꾸는 중(체험 계정을 다시 준비하는 중 포함)에는 결과를 받을 때까지 이 화면에 머문다.
+  if (user && !pending.current && (!switchRole || !isCurrentDemoUser(user))) {
     return <Navigate to={user.role === 'PARENT' ? '/p' : '/t'} replace />;
   }
 
@@ -41,7 +42,9 @@ export default function DemoLoginForm({ switchRole }: { switchRole: boolean }) {
         if (mounted.current) setProgress(label);
       });
       if (!mounted.current) return;
-      if (!sessionMatches(previousSession)) {
+      // 서버에서 사라진 계정의 세션을 prepareDemoLogin이 지웠으면 '세션 없음'이 그대로인지를 본다
+      // (그 사이 다른 탭에서 로그인했으면 그 세션을 체험 계정으로 덮어쓰지 않는다).
+      if (!sessionMatches(result.staleSessionCleared ? null : previousSession)) {
         throw new Error('다른 탭에서 로그인 상태가 바뀌었어요. 현재 계정을 확인한 뒤 다시 시도해 주세요.');
       }
       login(result.tokens);

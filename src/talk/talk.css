@@ -525,3 +525,10 @@ body.talk-on main {
 :root[data-theme^='hc-'] .talk-row.theirs .talk-bubble {
   border-color: var(--line);
 }
+
+/* 자동 고대비(운영체제의 '대비 높이기')에도 직접 고른 고대비와 같은 말풍선 테두리 */
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) .talk-row.theirs .talk-bubble {
+    border-color: var(--line);
+  }
+}

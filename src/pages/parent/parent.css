@@ -1574,3 +1574,14 @@
   font-size: 14px;
   font-weight: 700;
 }
+
+/* 자동 고대비(운영체제의 '대비 높이기', 화면 설정에서 테마를 따로 고르지 않음)에도 위의 직접 고른 고대비 규칙을 똑같이 둔다. */
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) .btn.home-record {
+    background: var(--cta);
+  }
+  :root:not([data-theme]) .child-new input[type='text'],
+  :root:not([data-theme]) .child-new select {
+    border-color: var(--control);
+  }
+}

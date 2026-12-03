@@ -98,9 +98,17 @@ export function usePolling(fn: () => void, ms: number, enabled = true) {
 export function useTalk(childId: number, pollMs = 3000) {
   const [messages, setMessages] = useState<TalkMessage[] | null>(null);
   const [error, setError] = useState<unknown>(null);
+  /** 전체 목록을 받았는지(화면이 '처음부터 있던 이야기'를 정할 때 쓴다). */
+  const [complete, setComplete] = useState(false);
   const latest = useRef<number | null>(null);
   const read = useRef<number>(0);
   const busy = useRef(false);
+  /** 전체 목록을 한 번이라도 받았는지. 못 받은 채 글을 보내면 새 글 받기 대신 전체를 다시 받아 이전 대화를 채운다. */
+  const loaded = useRef(false);
+  /** 진행 중인 전체 불러오기. 보내기·새 글 받기가 동시에 전체를 받아 서로 덮어쓰지 않게 하나만 돈다. */
+  const inflight = useRef<Promise<void> | null>(null);
+  /** 아이가 바뀌면 늘어난다. 앞 아이의 늦은 응답이 새 아이의 목록에 섞이지 않게 한다. */
+  const generation = useRef(0);
 
   const markSeen = useCallback(
     (list: TalkMessage[]) => {
@@ -113,22 +121,41 @@ export function useTalk(childId: number, pollMs = 3000) {
     [childId],
   );
 
-  const load = useCallback(async () => {
-    try {
-      const list = await fetchMessages(childId);
-      latest.current = latestId(list);
-      setMessages(list);
-      setError(null);
-      markSeen(list);
-    } catch (e) {
-      setError(e);
-    }
+  const load = useCallback((): Promise<void> => {
+    if (inflight.current) return inflight.current;
+    const mine = generation.current;
+    const run = (async () => {
+      try {
+        const list = await fetchMessages(childId);
+        if (mine !== generation.current) return;
+        loaded.current = true;
+        setComplete(true);
+        // 받는 사이 붙은 글(방금 보낸 글 등)을 잃지 않게 합친다.
+        setMessages((prev) => {
+          const merged = mergeMessages(prev ?? [], list);
+          latest.current = latestId(merged);
+          return merged;
+        });
+        setError(null);
+        markSeen(list);
+      } catch (e) {
+        if (mine === generation.current) setError(e);
+      } finally {
+        if (mine === generation.current) inflight.current = null;
+      }
+    })();
+    inflight.current = run;
+    return run;
   }, [childId, markSeen]);
 
   useEffect(() => {
     setMessages(null);
     latest.current = null;
     read.current = 0;
+    loaded.current = false;
+    setComplete(false);
+    inflight.current = null;
+    generation.current += 1;
     void load();
   }, [load]);
 
@@ -136,6 +163,10 @@ export function useTalk(childId: number, pollMs = 3000) {
     if (busy.current) return;
     busy.current = true;
     try {
+      if (!loaded.current) {
+        await load();
+        return;
+      }
       const fresh = await fetchMessages(childId, latest.current);
       if (fresh.length) {
         setMessages((prev) => {
@@ -151,13 +182,16 @@ export function useTalk(childId: number, pollMs = 3000) {
     } finally {
       busy.current = false;
     }
-  }, [childId, markSeen]);
+  }, [childId, load, markSeen]);
 
   usePolling(() => void poll(), pollMs, messages !== null);
 
   const send = useCallback(
     async (content: string, observationId?: number | null) => {
       const m = await sendMessage(childId, content, observationId);
+      // 처음 목록을 못 받은 채 보냈으면 먼저 전체를 받아 그 전 대화(선생님 글 포함)와 함께 그린다.
+      // (보낸 글만 먼저 그리면 뒤이어 받은 예전 글이 모두 '방금 도착'처럼 보인다.)
+      if (!loaded.current) await load();
       setMessages((prev) => {
         const merged = mergeMessages(prev ?? [], [m]);
         latest.current = latestId(merged);
@@ -166,10 +200,10 @@ export function useTalk(childId: number, pollMs = 3000) {
       });
       return m;
     },
-    [childId],
+    [childId, load],
   );
 
-  return { messages, error, reload: load, send };
+  return { messages, error, reload: load, send, complete };
 }
 
 /** 안 읽은 이야기 수(배지). 몇 초마다 다시 센다. 못 불러오면 0으로 둔다. */

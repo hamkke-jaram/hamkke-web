@@ -11,6 +11,10 @@ import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
 
+    /** 화면 프로세스가 연달아 충돌하면(시작 화면을 그리다 매번 죽는 기기) 다시 만들기를 끝없이 되풀이하지 않게 한다. */
+    private static final long CRASH_WINDOW_MS = 60_000;
+    private static long lastCrashAt = 0;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // 앱 안 플러그인은 super.onCreate 전에 등록해야 웹에서 부를 수 있다.
@@ -25,6 +29,22 @@ public class MainActivity extends BridgeActivity {
                     new WebViewListener() {
                         @Override
                         public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
+                            // 시스템이 메모리를 비우려고 정리한 경우(앱이 뒤에 있을 때 흔함)는 충돌이 아니다. 화면만 다시 만든다.
+                            if (!detail.didCrash()) {
+                                recreate();
+                                return true;
+                            }
+                            long now = android.os.SystemClock.elapsedRealtime();
+                            if (lastCrashAt != 0 && now - lastCrashAt < CRASH_WINDOW_MS) {
+                                // 1분 안에 또 충돌했다: 되풀이하지 않고 알린 뒤 닫는다(다시 열면 처음부터 시작한다).
+                                lastCrashAt = 0;
+                                android.widget.Toast
+                                    .makeText(getApplicationContext(), "화면을 다시 열지 못해 앱을 닫았어요. 다시 열어 주세요.", android.widget.Toast.LENGTH_LONG)
+                                    .show();
+                                finish();
+                                return true;
+                            }
+                            lastCrashAt = now;
                             recreate();
                             return true;
                         }

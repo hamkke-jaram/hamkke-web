@@ -36,7 +36,8 @@ export default function ParentReviewedObservation() {
       <button className="btn secondary" type="button" onClick={detail.reload}>다시 불러오기</button>
     </div> : <div>
       <p role="alert">이 링크의 검토 결과를 열 수 없어요. 아이의 보호자 계정인지 확인해 주세요.</p>
-      {valid && <Link className="btn secondary" to="/login" state={{ from: pathname }}>다른 보호자 계정으로 로그인</Link>}
+      {/* replace: 로그인 뒤 결과가 열리면 뒤로 가기가 같은 결과 화면(열 수 없었던 기록)을 한 번 더 보여 주지 않게 */}
+      {valid && <Link className="btn secondary" to="/login" replace state={{ from: pathname }}>다른 보호자 계정으로 로그인</Link>}
     </div>}
   </div>;
 }

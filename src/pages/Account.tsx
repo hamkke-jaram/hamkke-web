@@ -172,7 +172,7 @@ export default function Account() {
       const data = await api<unknown>('GET', '/me/export');
       // 브라우저는 내려받기, 안드로이드 앱은 휴대폰 '다운로드' 폴더에 저장(src/nativeFiles.ts). 이 기기에만 저장된다.
       const saved = await saveTextFile(JSON.stringify(data, null, 2), EXPORT_FILE_NAME);
-      toast(savedMessage(saved, EXPORT_FILE_NAME));
+      toast(savedMessage(saved));
     } catch (err) {
       setExportError(err);
     } finally {

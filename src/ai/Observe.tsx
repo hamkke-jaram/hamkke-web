@@ -62,7 +62,7 @@ const PROBLEM_TEXT: Record<CameraProblem, string> = {
 
 /** 안드로이드 앱에는 주소창·사이트 설정이 없으므로 휴대폰 설정에서 허용하도록 안내한다. */
 const APP_PROBLEM_TEXT: Partial<Record<CameraProblem, string>> = {
-  denied: '카메라 사용이 허용되지 않았어요. 휴대폰 설정 → 애플리케이션 → 함께자람 → 권한에서 카메라를 허용한 뒤 다시 눌러 주세요.',
+  denied: '카메라 사용이 허용되지 않았어요. 휴대폰 설정 → 애플리케이션 → 시나브로 → 권한에서 카메라를 허용한 뒤 다시 눌러 주세요.',
   unsupported: '이 앱에서는 카메라를 켤 수 없어요. 대신 영상을 찍어서 기록해 주세요.',
 };
 

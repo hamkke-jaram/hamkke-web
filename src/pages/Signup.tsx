@@ -39,7 +39,9 @@ const CONSENT_DESC = { margin: '-10px 0 0', padding: '0 0 12px 34px' } as const;
 export default function Signup() {
   const { user, loading, login, policies, policiesError, reloadPolicies } = useAuth();
   const nav = useNavigate();
-  const { key } = useLocation();
+  const { key, state: navState } = useLocation();
+  // 받은 검토 결과 링크에서 로그인 → 가입하기로 왔으면, 다시 로그인으로 갈 때 그 결과 주소를 넘겨준다.
+  const returnState = typeof (navState as { from?: unknown } | null)?.from === 'string' ? navState : undefined;
   const toast = useToast();
   const [draft] = useState(() => (!user && draftMemory?.key === key ? draftMemory.draft : null));
   const [role, setRole] = useState<Role>(draft?.role ?? 'PARENT');
@@ -308,7 +310,7 @@ export default function Signup() {
       </button>
       <p className="status-line link-row" style={{ marginTop: 14 }}>
         이미 계정이 있나요?{' '}
-        <Link to="/login" className="link-btn">
+        <Link to="/login" state={returnState} className="link-btn">
           로그인
         </Link>
       </p>

@@ -31,7 +31,7 @@ export default function ReviewShareLink({ childId, observationId }: { childId: n
         키즈노트용 결과 링크 복사
       </button>
       {manual && <label>
-        <span>주소를 길게 눌러 복사해 주세요.</span>
+        <span>주소를 길게 누르거나 선택해서 복사해 주세요.</span>
         <input ref={address} type="text" inputMode="url" readOnly value={url} onFocus={event => event.currentTarget.select()} />
       </label>}
     </> : <p>웹 서비스에서 이 검토 기록을 열면 링크를 복사할 수 있어요.</p>}

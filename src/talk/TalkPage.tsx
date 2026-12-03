@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { api } from '../api/client';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ApiError, api } from '../api/client';
 import type { Child, Observation, TeacherChild } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import Mascot from '../components/Mascot';
@@ -92,7 +92,8 @@ export default function TalkPage() {
   const seen = useRef<Set<number> | null>(null);
   /** 화면을 열 때 이미 있던 이야기. 그 뒤에 도착한 상대 이야기만 '톡' 하고 나타난다. */
   const initialIds = useRef<Set<number> | null>(null);
-  if (initialIds.current === null && talk.messages) initialIds.current = new Set(talk.messages.map((m) => m.id));
+  // 전체 목록을 받은 뒤에 정한다(처음 불러오기에 실패해 보낸 글만 있을 때 정하면, 뒤에 받은 예전 글이 모두 '방금 도착'이 된다).
+  if (initialIds.current === null && talk.messages && talk.complete) initialIds.current = new Set(talk.messages.map((m) => m.id));
 
   useEffect(() => {
     if (sentId === null) return;
@@ -112,7 +113,7 @@ export default function TalkPage() {
   // 새로 들어온 상대 이야기: 살짝 진동(iOS 앱)하고, 아래에 있으면 따라 내려간다.
   useLayoutEffect(() => {
     const msgs = talk.messages;
-    if (!msgs) return;
+    if (!msgs || !talk.complete) return;
     const first = seen.current === null;
     const known = seen.current ?? new Set<number>();
     const incoming = msgs.filter((m) => !known.has(m.id) && !m.mine);
@@ -126,7 +127,7 @@ export default function TalkPage() {
     if (first || bottomGap < 260 || msgs.some((m) => m.mine && !known.has(m.id))) {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: first ? 'auto' : 'smooth' });
     }
-  }, [talk.messages]);
+  }, [talk.messages, talk.complete]);
 
   async function submit(e?: FormEvent) {
     e?.preventDefault();
@@ -167,6 +168,7 @@ export default function TalkPage() {
 
   function startReply(n: Observation) {
     setReplyTo(n);
+    setSendError(null);
     inputRef.current?.focus();
   }
 
@@ -175,6 +177,28 @@ export default function TalkPage() {
   const fallback = isParent ? `/p/children/${id}` : `/t/children/${id}`;
 
   if (talk.messages === null && talk.error == null) return <Loading />;
+
+  // 연결이 끊겼거나(선생님) 아이 정보가 지워졌으면 '찾을 수 없어요'·다시 불러오기 대신 이유와 갈 곳을 알린다.
+  // 열어 둔 사이 끊긴 경우: 보내기가 403/404를 받으면 같은 안내로 바꾼다(작성한 글은 입력칸에 남아 있다).
+  const gone = (talk.messages === null && talk.error instanceof ApiError && [403, 404].includes(talk.error.status))
+    // 메모에 답하다 그 메모가 지워진 404는 연결 문제가 아니므로 답하는 중이 아닐 때만 본다.
+    || (sendError instanceof ApiError && (sendError.status === 403 || (sendError.status === 404 && !replyTo)))
+    || (!isParent && !child.loading && !child.error && child.data === null);
+  if (gone) {
+    return (
+      <div>
+        <SubHead title={title} fallback={isParent ? '/p' : '/t'} />
+        <p className="lead">
+          {isParent ? '이 아이의 이야기를 열 수 없어요. 아이 정보가 지워졌을 수 있어요.' : '이 아이와 이야기를 나눌 수 없어요. 보호자와의 연결이 끊겼을 수 있어요.'}
+        </p>
+        <Link to={isParent ? '/p' : '/t'} className="btn block">{isParent ? '우리 아이 목록으로' : '연결된 아이 목록으로'}</Link>
+        {/* 대화 화면은 공통 안내 문구를 숨기고 따로 보이므로(talk-on) 이 화면에도 둔다. */}
+        <div className="talk-disclaimer">
+          <Disclaimer />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={isParent ? 'talk' : 'talk talk-teacher'}>
@@ -255,7 +279,7 @@ export default function TalkPage() {
             <span className="talk-replying-text">
               <strong>메모에 답하는 중</strong> {snippet(replyTo.content)}
             </span>
-            <button type="button" className="talk-replying-x" aria-label="메모에 답하기 그만두기" onClick={() => setReplyTo(null)}>
+            <button type="button" className="talk-replying-x" aria-label="메모에 답하기 그만두기" onClick={() => { setReplyTo(null); setSendError(null); }}>
               ×
             </button>
           </div>

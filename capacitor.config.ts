@@ -6,7 +6,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'kr.hamkkejaram.app',
-  appName: '함께자람',
+  appName: '시나브로',
   webDir: 'dist',
   // 요청·응답 내용(비밀번호, 토큰, 관찰 문장)이 기기 로그(logcat)에 찍히지 않게, 디버그 빌드에서도 Capacitor 로그를 끈다.
   loggingBehavior: 'none',

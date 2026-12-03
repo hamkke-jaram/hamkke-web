@@ -3,6 +3,7 @@ package kr.hamkkejaram.app;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -84,11 +85,29 @@ public class FileSavePlugin extends Plugin {
         }
         values.clear();
         values.put(MediaStore.Downloads.IS_PENDING, 0);
-        resolver.update(uri, values, null, null);
+        if (resolver.update(uri, values, null, null) < 1) {
+            // 보류 상태로 남으면 다운로드 폴더에 보이지 않는다. '저장했어요'라고 하지 않고 실패로 알린다.
+            resolver.delete(uri, null, null);
+            throw new IllegalStateException("not published");
+        }
         JSObject result = new JSObject();
         result.put("saved", true);
         result.put("shared", false);
+        result.put("name", savedName(resolver, uri, name));
         call.resolve(result);
+    }
+
+    /** 같은 이름이 이미 있으면 휴대폰이 'name (1).json'처럼 바꿔 저장한다. 실제 이름을 읽어 화면이 알맞게 알리게 한다. */
+    private static String savedName(ContentResolver resolver, Uri uri, String fallback) {
+        try (Cursor cursor = resolver.query(uri, new String[] { MediaStore.Downloads.DISPLAY_NAME }, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                String actual = cursor.getString(0);
+                if (actual != null && !actual.isEmpty()) return actual;
+            }
+        } catch (Exception ignored) {
+            // 이름을 읽지 못해도 저장은 끝났다.
+        }
+        return fallback;
     }
 
     private void shareFromCache(PluginCall call, String name, String mime, byte[] bytes) throws Exception {

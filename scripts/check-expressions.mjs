@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const self = resolve(fileURLToPath(import.meta.url));
 const root = join(self, '..', '..');
-const TARGETS = ['src', 'scripts', 'index.html', 'public/manifest.webmanifest', 'vite.config.ts'];
-const EXT = new Set(['.java', '.sql', '.yml', '.ts', '.tsx', '.js', '.mjs', '.css', '.html', '.webmanifest', '.json']);
+const TARGETS = ['src', 'scripts', 'index.html', 'public/manifest.webmanifest', 'vite.config.ts', 'android/app/src/main/java', 'android/app/src/main/res/values', 'android/app/src/main/res/xml'];
+const EXT = new Set(['.java', '.sql', '.yml', '.ts', '.tsx', '.js', '.mjs', '.css', '.html', '.webmanifest', '.json', '.xml']);
 
 const FORBIDDEN = [
   /진단/, /판별/, /선별/, /위험도/, /위험\s*예측/, /치료/, /증상/, /예방/, /경계선\s*지능/, /정확도/,

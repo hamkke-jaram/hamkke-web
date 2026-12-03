@@ -127,6 +127,10 @@
     --accent-soft: #fde4d8;
     --danger: #8a1c13;
     --focus: #1d4fc4;
+    --lavender: #f1eafb;
+    --lavender-ink: #1f1030;
+    --lavender-strong: #e8dcfa;
+    --neutral-box: #f4f3f0;
     color-scheme: light;
   }
 }
@@ -152,6 +156,10 @@
     --accent-soft: #3a1f15;
     --danger: #ffb9af;
     --focus: #8fb6ff;
+    --lavender: #241a33;
+    --lavender-ink: #f6f0ff;
+    --lavender-strong: #3d3052;
+    --neutral-box: #2a221c;
     color-scheme: dark;
   }
 }
@@ -176,6 +184,10 @@
   --accent-soft: #fde4d8;
   --danger: #8a1c13;
   --focus: #1d4fc4;
+  --lavender: #f1eafb;
+  --lavender-ink: #1f1030;
+  --lavender-strong: #e8dcfa;
+  --neutral-box: #f4f3f0;
   color-scheme: light;
 }
 
@@ -199,6 +211,10 @@
   --accent-soft: #3a1f15;
   --danger: #ffb9af;
   --focus: #8fb6ff;
+  --lavender: #241a33;
+  --lavender-ink: #f6f0ff;
+  --lavender-strong: #3d3052;
+  --neutral-box: #2a221c;
   /* 체크박스·날짜 입력 같은 기본 컨트롤도 어두운 색으로 */
   color-scheme: dark;
 }
@@ -2378,6 +2394,13 @@ input[type='date']::-webkit-date-and-time-value {
 :root[data-theme^='hc-'] .auth-page input,
 :root[data-theme^='hc-'] .auth-teacher .btn.block[type='submit'] {
   border-color: var(--control);
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) .auth-page input,
+  :root:not([data-theme]) .auth-teacher .btn.block[type='submit'] {
+    border-color: var(--control);
+  }
 }
 
 /* 로그인은 칸 이름을 숨겨서 '보기' 단추를 칸 높이에 맞춘다. */

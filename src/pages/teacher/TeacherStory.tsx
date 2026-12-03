@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../../api/client';
 import { STORY_BODY_LIMIT, STORY_TITLE_LIMIT, type AttachedCard, type Delivery, type Observation, type TeacherChild } from '../../api/types';
 import SubHead from '../../components/SubHead';
@@ -136,15 +136,33 @@ function StoryEditor({ id }: { id: number }) {
       buddy.emit('cheer');
       nav('/t', { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404 && attached) {
+      // 404·403이면 먼저 아이와 아직 연결돼 있는지 확인한다(연결이 끊긴 것을 첨부 문제로 잘못 알리고 첨부를 빼지 않게).
+      const linked = err instanceof ApiError && [403, 404].includes(err.status)
+        ? await api<TeacherChild[]>('GET', '/teacher/children').then((l) => l.some((c) => c.id === id), () => true)
+        : true;
+      if (linked && err instanceof ApiError && err.status === 404 && attached) {
         setSelectedId(null);
         setFormError(new Error('이 코칭을 공유할 수 없어 첨부를 뺐어요. 이야기를 확인한 뒤 다시 보내 주세요.'));
+      } else if (err instanceof ApiError && [403, 404].includes(err.status)) {
+        // 쓰는 사이 보호자가 연결을 끊은 경우. 쓴 글은 그대로 둔다.
+        setFormError(new Error('보내지 못했어요. 보호자와의 연결이 끊겼을 수 있어요. 연결된 아이 목록에서 확인해 주세요.'));
       } else {
         setFormError(err);
       }
     } finally {
       setBusy(false);
     }
+  }
+
+  // 연결된 아이 목록에 없으면(연결이 끊김) 다 쓰게 한 뒤 실패시키지 말고 먼저 알린다.
+  if (kids.data && !kids.data.some((c) => c.id === id)) {
+    return (
+      <div className="story-page">
+        <SubHead title="선생님 이야기" fallback="/t" />
+        <p className="lead">이 아이에게 이야기를 보낼 수 없어요. 보호자와의 연결이 끊겼을 수 있어요.</p>
+        <Link to="/t" className="btn block">연결된 아이 목록으로</Link>
+      </div>
+    );
   }
 
   if (picking) {
@@ -284,7 +302,14 @@ export function StoryView() {
     return (
       <div>
         <SubHead title="선생님 이야기" fallback="/t" />
-        {list.loading ? <Loading /> : (loadStateView(list, '선생님 이야기를') ?? <p className="muted">이 이야기를 찾을 수 없어요.</p>)}
+        {list.loading ? <Loading />
+          : list.error instanceof ApiError && [403, 404].includes(list.error.status)
+            ? <>
+              {/* 보호자와 연결이 끊겼거나 이야기가 지워졌으면 '다시 불러오기' 대신 이유와 갈 곳을 알린다. */}
+              <p className="lead">이 이야기를 볼 수 없어요. 보호자와의 연결이 끊겼거나 이야기가 지워졌을 수 있어요.</p>
+              <Link to="/t" className="btn block">연결된 아이 목록으로</Link>
+            </>
+            : (loadStateView(list, '선생님 이야기를') ?? <p className="muted">이 이야기를 찾을 수 없어요.</p>)}
       </div>
     );
   }

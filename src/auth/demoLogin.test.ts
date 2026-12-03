@@ -132,4 +132,19 @@ describe('실제 로그인용 예시 기록', () => {
     expect(new Set(deleted).size).toBe(2);
     expect(isDemoWorkspaceChild(tokens.user,childId)).toBe(false);
   });
+
+  it('서버에서 체험 계정이 사라졌으면(데이터 초기화 등) 남은 쪽을 정리하고 새 쌍으로 다시 로그인한다', async () => {
+    const first = await prepareDemoLogin('PARENT', policies);
+    // 서버에서 보호자 계정만 사라짐(선생님 계정은 남음).
+    accounts = accounts.filter(a => a.id !== first.tokens.user.id);
+    const again = await prepareDemoLogin('PARENT', policies);
+    expect(again.tokens.user.id).not.toBe(first.tokens.user.id);
+    expect(again.tokens.user.role).toBe('PARENT');
+    // 남아 있던 이전 선생님 계정은 지웠고, 새 쌍 두 계정만 남는다.
+    expect(accounts.map(a => a.role).sort()).toEqual(['PARENT', 'TEACHER']);
+    expect(accounts.every(a => a.id > first.tokens.user.id)).toBe(true);
+    // 그 뒤 선생님 역할도 새 쌍으로 들어간다.
+    const teacher = await prepareDemoLogin('TEACHER', policies);
+    expect(accounts.some(a => a.id === teacher.tokens.user.id)).toBe(true);
+  });
 });

@@ -7,6 +7,8 @@
  */
 
 export type SaveResult = 'browser' | 'downloads' | 'shared';
+/** 어떻게 저장했는지와 실제 파일 이름(다운로드 폴더에 같은 이름이 있으면 휴대폰이 'name (1).json'처럼 바꾼다). */
+export type SavedFile = { how: SaveResult; name: string };
 
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
@@ -39,21 +41,23 @@ function saveInBrowser(text: string, fileName: string, mimeType: string) {
 }
 
 /** 글(JSON 등)을 파일로 저장한다. 앱에서 저장하지 못하면 오류를 던진다(호출한 화면이 알린다). */
-export async function saveTextFile(text: string, fileName: string, mimeType = 'application/json'): Promise<SaveResult> {
+export async function saveTextFile(text: string, fileName: string, mimeType = 'application/json'): Promise<SavedFile> {
   const c = capacitor();
   if (c && canSaveNatively()) {
-    const result = (await c.nativePromise!('FileSave', 'saveText', { name: fileName, mimeType, text })) as { saved?: boolean; shared?: boolean } | undefined;
-    if (result?.saved) return 'downloads';
-    if (result?.shared) return 'shared';
+    const result = (await c.nativePromise!('FileSave', 'saveText', { name: fileName, mimeType, text })) as
+      { saved?: boolean; shared?: boolean; name?: unknown } | undefined;
+    const name = typeof result?.name === 'string' && result.name.trim() ? result.name : fileName;
+    if (result?.saved) return { how: 'downloads', name };
+    if (result?.shared) return { how: 'shared', name };
     throw new Error('파일을 저장하지 못했어요.');
   }
   saveInBrowser(text, fileName, mimeType);
-  return 'browser';
+  return { how: 'browser', name: fileName };
 }
 
 /** 저장 결과에 맞는 안내 문구. */
-export function savedMessage(result: SaveResult, fileName: string): string {
-  if (result === 'downloads') return `휴대폰의 '다운로드' 폴더에 저장했어요. 파일 이름: ${fileName}`;
-  if (result === 'shared') return '저장할 곳을 골라 주세요.';
+export function savedMessage(saved: SavedFile): string {
+  if (saved.how === 'downloads') return `휴대폰의 '다운로드' 폴더에 저장했어요. 파일 이름: ${saved.name}`;
+  if (saved.how === 'shared') return '저장할 곳을 골라 주세요.';
   return '내 데이터 파일을 내려받았어요.';
 }

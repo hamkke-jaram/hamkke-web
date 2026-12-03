@@ -60,27 +60,37 @@ async function lanAddress(): Promise<string | null> {
  * 앱의 /qr 화면이 같은 주소를 알 수 있게 /__lan 으로 알려 준다(개발 서버에서만).
  */
 function phoneEntry(): Plugin {
-  let url: string | null = null;
+  let announced: string | null = null;
   return {
     name: 'hamkke-phone-entry',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__lan', (_req, res) => {
-        res.setHeader('Content-Type', 'application/json');
-        res.setHeader('Cache-Control', 'no-store');
-        res.end(JSON.stringify({ url }));
-      });
-      server.httpServer?.once('listening', async () => {
+      // 노트북이 다른 와이파이로 옮기면 주소가 바뀐다. 시작할 때 한 번만 구하면 /qr이 닿지 않는 예전 주소를 계속 보여 주므로 매번 구한다.
+      async function currentUrl(): Promise<string | null> {
         const host = server.config.server.host;
-        const ip = host ? await lanAddress() : null;
         const addr = server.httpServer?.address() as AddressInfo | null;
-        if (!host || !ip || !addr) return; // localhost에서만 열었으면 휴대폰이 닿지 못한다
-        url = `http://${ip}:${addr.port}/`;
+        if (!host || !addr || typeof addr !== 'object') return null; // localhost에서만 열었으면 휴대폰이 닿지 못한다
+        const ip = await lanAddress();
+        return ip ? `http://${ip}:${addr.port}/` : null;
+      }
+      function announce(url: string | null) {
+        if (!url || url === announced) return;
+        const changed = announced !== null;
+        announced = url;
         const demo = `${url}experience`;
         void QRCode.toString(demo, { type: 'terminal', small: true }).then((qr) => {
-          server.config.logger.info(`\n  휴대폰으로 데모 열기 (같은 와이파이): ${demo}\n  실제 서비스(가입·로그인): ${url}\n${qr}`);
+          server.config.logger.info(`\n  ${changed ? '와이파이 주소가 바뀌었어요. ' : ''}휴대폰으로 데모 열기 (같은 와이파이): ${demo}\n  실제 서비스(가입·로그인): ${url}\n${qr}`);
+        });
+      }
+      server.middlewares.use('/__lan', (_req, res) => {
+        void currentUrl().catch(() => null).then((url) => {
+          announce(url);
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify({ url }));
         });
       });
+      server.httpServer?.once('listening', () => { void currentUrl().catch(() => null).then(announce); });
     },
   };
 }
